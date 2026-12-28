@@ -1,0 +1,15 @@
+# Adjust start/stop executable paths to the installed ToolHive CLI.
+# Register the workload first (see RUNBOOK.md).
+[Unit]
+Description=Start registered mdocs ToolHive workload
+After=network-online.target podman.socket
+Wants=network-online.target podman.socket
+
+[Service]
+Type=oneshot
+RemainAfterExit=true
+ExecStart=/usr/bin/thv start mdocs
+ExecStop=/usr/bin/thv stop mdocs
+
+[Install]
+WantedBy=default.target

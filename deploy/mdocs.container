@@ -1,0 +1,19 @@
+# Optional direct rootless Podman alternative; not used together with ToolHive.
+[Unit]
+Description=mdocs MCP documentation server
+After=network-online.target
+Wants=network-online.target
+
+[Container]
+Image=localhost/mdocs:0.1.0
+ContainerName=mdocs-direct
+Volume=%h/mdocs-data:/data:z
+PublishPort=192.168.0.3:18087:8080
+Environment='MDOCS_HTTP_ALLOWED_HOSTS=["192.168.0.3:18087"]'
+Exec=serve --transport streamable-http --host 0.0.0.0 --port 8080
+
+[Service]
+Restart=on-failure
+
+[Install]
+WantedBy=default.target

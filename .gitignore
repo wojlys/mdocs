@@ -1,0 +1,15 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Only specific kilo files should be put under code revision system
+.kilo/*
+!./kilo/command/
+kilo.json

@@ -1,0 +1,32 @@
+# Set MDOCS_CONFIG to this file (or copy it to ~/.config/mdocs/config.toml).
+# db_path = "/data/mdocs.sqlite3"  # container provides this as an environment variable
+tika_url = "http://air.dom.local.net:9998/tika"
+embedding_url = "https://ai.dom.local.net/v1/embeddings"
+embedding_model = "qwen3-embedding-0.6b"
+rerank_url = "https://ai.dom.local.net/rerank"
+rerank_model = "qwen3-reranker-4b"
+semantic = false
+rerank = false
+chunk_chars = 3600
+max_output_tokens = 6000
+# ca_bundle = "/data/ca-bundle.crt"
+# api_key: use MDOCS_API_KEY via environment instead
+# http_allowed_hosts = ["192.168.0.3:18087"]
+# allowed_embedding_urls = ["http://some-approved-host:8080/v1/embeddings"]
+
+# Uncomment only sources you intend to index:
+# [[sources]]
+# name = "python"
+# kind = "sphinx"
+# location = "https://docs.python.org/3.13/"
+# version = "3.13"
+# allowed_paths = ["/3.13/"]
+# max_pages = 100
+# max_depth = 2
+# crawl_delay = 0.2
+
+# [[sources]]
+# name = "local-manuals"
+# kind = "local"
+# location = "/docs"
+# version = "2026"

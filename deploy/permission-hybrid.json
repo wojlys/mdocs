@@ -1,0 +1,9 @@
+{
+  "network": {
+    "outbound": {
+      "insecure_allow_all": false,
+      "allow_host": ["ai.dom.local.net"],
+      "allow_port": [443]
+    }
+  }
+}
