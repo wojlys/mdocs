@@ -1,10 +1,10 @@
 [Back to README](../README.md)
 
-# Database — mdocs 0.1.0
+# Database — mdocs 0.1.1
 
 SQLite is the central data store of `mdocs`. It stores documentation after text extraction, chunks, the full-text index, embeddings, and revision history.
 
-This document describes the database structure, how to read data using `sqlite3`, and administrative operations such as backup, restoration, and rebuilding the FTS5 index. The examples use Podman containers and database schema version `1`, as used by `mdocs 0.1.0`.
+This document describes the database structure, how to read data using `sqlite3`, and administrative operations such as backup, restoration, and rebuilding the FTS5 index. The examples use Podman containers and database schema version `1`, as used by `mdocs 0.1.1`.
 
 For information about how documents are processed before they are stored in the database, see [Application architecture](ARCHITECTURE.md).
 
@@ -20,7 +20,7 @@ For information about how documents are processed before they are stored in the 
 - [8. Backup and recovery](#8-backup-and-recovery)
 - [9. Index rebuilding and consistency checks](#9-index-rebuilding-and-consistency-checks)
 - [10. Concurrency and database size](#10-concurrency-and-database-size)
-- [11. Administrative operations in version 0.1.0](#11-administrative-operations-in-version-010)
+- [11. Administrative operations in version 0.1.1](#11-administrative-operations-in-version-010)
 
 ## 1. Database location and initialization
 
@@ -29,8 +29,8 @@ In the standard container image, the database file is located at `/data/mdocs.sq
 The `/data` directory should reside on persistent storage, available independently of the container's lifecycle. For example, a host directory can be mounted in the container as a bind mount.
 
 ```bash
-export MDOCS_IMAGE=localhost/mdocs:0.1.0
-export MDOCS_TOOLS_IMAGE=localhost/mdocs-tools:0.1.0
+export MDOCS_IMAGE=localhost/mdocs:0.1.1
+export MDOCS_TOOLS_IMAGE=localhost/mdocs-tools:0.1.1
 export DATA_DIR="$HOME/mdocs-tutorial/data"
 ```
 
@@ -146,7 +146,7 @@ In the interactive SQLite session:
 
 Commands beginning with a dot are SQLite CLI shell commands, not SQL statements. Do not append a semicolon to them. SQL queries are terminated with a semicolon.
 
-Expected set of tables in `mdocs 0.1.0`:
+Expected set of tables in `mdocs 0.1.1`:
 
 ```text
 chunks              chunks_fts_data     documents
@@ -304,7 +304,7 @@ Vector search filters stored vectors by `model_key` and the query vector dimensi
 SELECT version FROM schema_version;
 ```
 
-In `mdocs 0.1.0`, the result should be `1`. This is the database structure version, not the application version or a documentation version label.
+In `mdocs 0.1.1`, the result should be `1`. This is the database structure version, not the application version or a documentation version label.
 
 Do not change this value manually to force the application to read a database created by a different version. Changing the number does not migrate the table structure.
 
@@ -613,7 +613,7 @@ In the absence of concurrent updates, the counters should be identical. In the c
 
 ### 8.3. Restoring the database
 
-There is no dedicated `db restore` command in `mdocs 0.1.0`. The simplest way to restore data is to create a new working copy from the verified backup and point the application to it as the database file. Both the original and the backup itself are then preserved.
+There is no dedicated `db restore` command in `mdocs 0.1.1`. The simplest way to restore data is to create a new working copy from the verified backup and point the application to it as the database file. Both the original and the backup itself are then preserved.
 
 ```bash
 podman run --rm --network none \
@@ -641,7 +641,7 @@ Copying from another storage device should be performed using a closed, self-con
 
 ### 9.1. Rebuilding FTS5
 
-`mdocs db rebuild` reconstructs the FTS5 index from the contents of the `chunks` table. According to the `mdocs 0.1.0` implementation, it executes the following special FTS5 command:
+`mdocs db rebuild` reconstructs the FTS5 index from the contents of the `chunks` table. According to the `mdocs 0.1.1` implementation, it executes the following special FTS5 command:
 
 ```sql
 INSERT INTO chunks_fts(chunks_fts) VALUES('rebuild');
@@ -734,9 +734,9 @@ PRAGMA freelist_count;
 
 Page size and page count can be used to estimate the logical size of the main database. `freelist_count` reports the number of pages available for reuse. This does not automatically account for all data in WAL and SHM auxiliary files.
 
-SQLite provides a `VACUUM` command that can compact the database after data has been physically deleted. It does not remove revisions simply because they are marked as inactive. `mdocs 0.1.0` provides no dedicated CLI compaction command; such maintenance requires a separate plan, a backup, and available disk space.
+SQLite provides a `VACUUM` command that can compact the database after data has been physically deleted. It does not remove revisions simply because they are marked as inactive. `mdocs 0.1.1` provides no dedicated CLI compaction command; such maintenance requires a separate plan, a backup, and available disk space.
 
-## 11. Administrative operations in version 0.1.0
+## 11. Administrative operations in version 0.1.1
 
 | Command | Change made to the database |
 | --- | --- |

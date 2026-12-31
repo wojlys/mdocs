@@ -1,8 +1,8 @@
 [Back to README](../README.md)
 
-# Validation — mdocs 0.1.0
+# Validation — mdocs 0.1.1
 
-This document describes the scope of verification of `mdocs 0.1.0`, results from tests performed during application and documentation development, and procedures for reproducing the most important tests in your own environment.
+This document describes the scope of verification of `mdocs 0.1.1`, results from tests performed during application and documentation development, and procedures for reproducing the most important tests in your own environment.
 
 The automated test suite can run without access to Apache Tika, AI models, ToolHive, LiteLLM or Open WebUI. Integration tests with those services form a separate stage.
 
@@ -49,7 +49,7 @@ Passing an integration test with one model, MCP client or release of a service d
 
 | Component | Version or characteristics |
 | --- | --- |
-| Application | `mdocs 0.1.0` |
+| Application | `mdocs 0.1.1` |
 | Python | `3.12.16` in the automated environment; `python:3.12-slim` base image |
 | Dependency management | `uv 0.13.15` |
 | Pytest | `9.2.0` |
@@ -95,7 +95,7 @@ Run the tests in a separate environment, without the configuration used by a rea
 
 ### 2.2. Result
 
-The initial automated checks were performed on December 24, 2026 while preparing version `0.1.0`.
+The initial automated checks were performed on December 24, 2026 while preparing version `0.1.1`.
 
 The tests were repeated on December 28, 2026 while preparing this document, with the following result:
 
@@ -674,7 +674,7 @@ Comparing a few statistics does not fully establish equivalence of both database
 
 The embedding address override rejection test concerns an explicit MCP tool argument. It is not a full SSRF, HTTP client security or key management audit.
 
-`mdocs 0.1.0` does not provide built-in HTTP client authentication or separate access control for each namespace. Where authorization is required, an appropriate external layer must provide it. These tests do not attest to the security of a server exposed directly to the Internet.
+`mdocs 0.1.1` does not provide built-in HTTP client authentication or separate access control for each namespace. Where authorization is required, an appropriate external layer must provide it. These tests do not attest to the security of a server exposed directly to the Internet.
 
 Example messages and diagnostic methods are described in [Troubleshooting](TROUBLESHOOTING.md).
 
@@ -712,14 +712,14 @@ The prepared configuration runs the two jobs independently. The diagram does not
 Building the base container image from the supplied `Containerfile` and running it were verified in a real rootless Podman environment:
 
 ```bash
-podman build -f Containerfile -t localhost/mdocs:0.1.0 .
-podman run --rm localhost/mdocs:0.1.0 --version
+podman build -f Containerfile -t localhost/mdocs:0.1.1 .
+podman run --rm localhost/mdocs:0.1.1 --version
 ```
 
 Expected result:
 
 ```text
-0.1.0
+0.1.1
 ```
 
 Displaying the version alone demonstrates only that the application can start inside the image. Further testing should include initialization, indexing, searching and an MCP session as described in [Deployment](DEPLOYMENT.md).

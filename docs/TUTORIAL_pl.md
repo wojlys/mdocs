@@ -1,10 +1,10 @@
 [Powrót do README](../README_pl.md)
 
-# Tutorial — pierwsze uruchomienie i testowanie mdocs 0.1.0
+# Tutorial — pierwsze uruchomienie i testowanie mdocs 0.1.1
 
 Ten tutorial prowadzi od pustej bazy SQLite do działającego serwera MCP. Każdy etap zawiera polecenia, objaśnienia parametrów oraz kryteria pozwalające samodzielnie ocenić wynik. Możesz poprzestać na wyszukiwaniu lokalnym albo rozszerzyć konfigurację o Apache Tika, embeddingi i reranking.
 
-Przykłady opracowano na podstawie rzeczywistych testów mdocs 0.1.0 przeprowadzonych 26 grudnia 2026 r. na Linux z rootless Podmanem. Wykonuj etapy w podanej kolejności na nowej bazie. Wyniki dotyczą pierwszego wykonania; powtórzenie importu albo kontynuacja na wcześniej używanej bazie zmieni liczniki. Zrzuty MCP Inspectora pochodzą z tych testów. W tutorialu używamy osobnej bazy i odtwarzalnych danych, więc wyświetlane identyfikatory, punktacja, liczba chunków z dokumentacji zewnętrznej i czasy odpowiedzi mogą się różnić od wyników na zrzutach.
+Przykłady opracowano na podstawie rzeczywistych testów mdocs 0.1.1 przeprowadzonych 26 grudnia 2026 r. na Linux z rootless Podmanem. Wykonuj etapy w podanej kolejności na nowej bazie. Wyniki dotyczą pierwszego wykonania; powtórzenie importu albo kontynuacja na wcześniej używanej bazie zmieni liczniki. Zrzuty MCP Inspectora pochodzą z tych testów. W tutorialu używamy osobnej bazy i odtwarzalnych danych, więc wyświetlane identyfikatory, punktacja, liczba chunków z dokumentacji zewnętrznej i czasy odpowiedzi mogą się różnić od wyników na zrzutach.
 
 ## Spis treści
 
@@ -35,7 +35,7 @@ flowchart LR
 ### 1.1. Wymagania
 
 - Linux, Bash i działający rootless Podman.
-- Kod projektu mdocs 0.1.0 z plikiem `Containerfile` lub już zbudowany obraz w lokalnym magazynie. Opcjonalny obraz diagnostyczny buduje się na podstawie dostarczonego `Containerfile-tools`.
+- Kod projektu mdocs 0.1.1 z plikiem `Containerfile` lub już zbudowany obraz w lokalnym magazynie. Opcjonalny obraz diagnostyczny buduje się na podstawie dostarczonego `Containerfile-tools`.
 - `tar`, `zip` lub odpowiednie narzędzie do tworzenia archiwów; `curl` i `jq` do diagnostyki HTTP.
 - Opcjonalnie: Apache Tika, endpoint embeddingowy zgodny z OpenAI API i endpoint rerankingowy zgodny z Cohere API.
 - Do testów w MCP Inspector: Node.js, npm/npx i przeglądarka, najlepiej uruchamiana lokalnie na tym samym hoście.
@@ -47,13 +47,13 @@ Podstawowe testy nie wymagają internetu (po zbudowaniu obrazu) ani usług AI. W
 W katalogu repozytorium:
 
 ```bash
-podman build -f Containerfile -t localhost/mdocs:0.1.0 .
+podman build -f Containerfile -t localhost/mdocs:0.1.1 .
 podman images | grep mdocs
-podman run --rm --network none localhost/mdocs:0.1.0 --version
-podman run --rm --network none localhost/mdocs:0.1.0 --help
+podman run --rm --network none localhost/mdocs:0.1.1 --version
+podman run --rm --network none localhost/mdocs:0.1.1 --help
 ```
 
-Jeżeli obraz jest już zbudowany, pomiń pierwsze polecenie. Oczekiwana wersja: `0.1.0`.
+Jeżeli obraz jest już zbudowany, pomiń pierwsze polecenie. Oczekiwana wersja: `0.1.1`.
 
 `--version` użyte bezpośrednio po nazwie obrazu wyświetla wersję programu. Ten sam przełącznik użyty **po poleceniu** `index` lub `search` ma inne znaczenie — etykiety wersji dokumentacji.
 
@@ -62,7 +62,7 @@ Jeżeli obraz jest już zbudowany, pomiń pierwsze polecenie. Oczekiwana wersja:
 Pracuj na świeżym katalogu, nie na bazie produkcyjnej. Wszystkie polecenia w tutorialu wykonuj jako ten sam użytkownik rootless Podman. Jeżeli katalog już zawiera dane, wybierz nową ścieżkę przed kontynuowaniem.
 
 ```bash
-export MDOCS_IMAGE=localhost/mdocs:0.1.0
+export MDOCS_IMAGE=localhost/mdocs:0.1.1
 export TEST_DIR="$HOME/mdocs-tutorial"
 
 mkdir -p "$TEST_DIR"/{data,docs,archives,binary}
@@ -148,7 +148,7 @@ mdocs_local index --help
 mdocs_local search --help
 ```
 
-`config show` pokazuje efektywną konfigurację, maskując niepusty klucz API. W mdocs 0.1.0 plik przykładowy zawiera konkretne domyślne adresy usług z pierwotnego środowiska developerskiego; dostosuj je do własnej infrastruktury przed użyciem. Samo ich istnienie nie włącza wyszukiwania semantycznego ani rerankingu.
+`config show` pokazuje efektywną konfigurację, maskując niepusty klucz API. W mdocs 0.1.1 plik przykładowy zawiera konkretne domyślne adresy usług z pierwotnego środowiska developerskiego; dostosuj je do własnej infrastruktury przed użyciem. Samo ich istnienie nie włącza wyszukiwania semantycznego ani rerankingu.
 
 ## 2. Pierwsze indeksowanie i wyszukiwanie
 
@@ -259,7 +259,7 @@ flowchart LR
 
 `ordinal` to numer kolejnego chunka w dokumencie, liczony od zera.
 
-mdocs 0.1.0 dzieli dokumenty Markdown przy każdym rozpoznanym nagłówku ATX od `#` do `######`, także gdy sekcja jest krótka. Nagłówek zostaje w treści, a metadane `heading` zawierają pełną ścieżkę nazw nadrzędnych, np. `VyOS Firewall / Backend network`. Nagłówki w rozpoznanych blokach kodu są pomijane jako granice sekcji.
+mdocs 0.1.1 dzieli dokumenty Markdown przy każdym rozpoznanym nagłówku ATX od `#` do `######`, także gdy sekcja jest krótka. Nagłówek zostaje w treści, a metadane `heading` zawierają pełną ścieżkę nazw nadrzędnych, np. `VyOS Firewall / Backend network`. Nagłówki w rozpoznanych blokach kodu są pomijane jako granice sekcji.
 
 Dłuższe sekcje i zwykły tekst są dzielone dalej do maksymalnego rozmiaru `chunk_chars` (domyślnie 3600 znaków), preferując granice wierszy lub słów. Nie ma overlapu, minimalnego rozmiaru ani konfigurowalnego maksymalnego poziomu nagłówka. Dlatego sam nagłówek bez treści może stać się osobnym chunkiem.
 
@@ -273,7 +273,7 @@ mdocs_local search --source homelab --version 1.0 \
 - `--source`, `--version` — ograniczają obszar wyszukiwania. Pominięcie filtra obejmuje wszystkie jego wartości.
 - `--mode keyword` — używa SQLite FTS5 i rankingu BM25, bez zapytań do modelu.
 - `--limit 3` — zwróć maksymalnie trzy wyniki, nie trzy dokumenty; mogą pochodzić z jednego dokumentu.
-- `--` — kończy interpretowanie argumentów jako przełączników CLI. W mdocs 0.1.0 zalecamy umieszczanie frazy na końcu po tym separatorze.
+- `--` — kończy interpretowanie argumentów jako przełączników CLI. W mdocs 0.1.1 zalecamy umieszczanie frazy na końcu po tym separatorze.
 
 W nowo utworzonej bazie znajdują się dwa dokumenty, ale tylko `storage.txt` zawiera szukaną frazę. Oczekujemy zatem jednego trafienia (identyfikatory i punktacja zależą od zawartości bazy):
 
@@ -341,14 +341,14 @@ mdocs_local sources
 
 ### 3.1. Obraz diagnostyczny
 
-Jeżeli dysponujesz wariantem `localhost/mdocs-tools:0.1.0` z doinstalowanymi `sqlite3`, `curl`, `jq` i `strace`, możesz użyć go do diagnostyki. Ma ten sam entrypoint co zwykły obraz. W standardowym obrazie bazowym `python:3.12-slim` dostępna jest powłoka `/bin/sh`; nie zakładaj obecności wszystkich narzędzi diagnostycznych.
+Jeżeli dysponujesz wariantem `localhost/mdocs-tools:0.1.1` z doinstalowanymi `sqlite3`, `curl`, `jq` i `strace`, możesz użyć go do diagnostyki. Ma ten sam entrypoint co zwykły obraz. W standardowym obrazie bazowym `python:3.12-slim` dostępna jest powłoka `/bin/sh`; nie zakładaj obecności wszystkich narzędzi diagnostycznych.
 
 Repozytorium dostarcza plik `Containerfile-tools` obok głównego `Containerfile`. Zawiera on konfigurację potrzebną do zbudowania wariantu diagnostycznego. Nie musisz samodzielnie przygotowywać dodatkowego Containerfile.
 
 ```bash
 podman run --rm -it --network none \
   -v "$TEST_DIR/data:/data:z" \
-  --entrypoint /bin/sh localhost/mdocs-tools:0.1.0
+  --entrypoint /bin/sh localhost/mdocs-tools:0.1.1
 ```
 
 Wewnątrz kontenera:
@@ -498,7 +498,7 @@ head -n 4 "$TEST_DIR/objects.inv"
 
 Oczekujemy nagłówka rozpoczynającego się od `# Sphinx inventory version 2`. Nie każda strona dokumentacji jest oparta o Sphinx i nie każdy projekt publikuje inventory w standardowym miejscu.
 
-Jeżeli nie znasz zakresu, sprawdź adresy interesujących stron i wybierz ich wspólną część ścieżki URL. W przypadku Pythona może to być `/3.13/library/` dla biblioteki standardowej albo dokładniejsze `/3.13/library/pathlib.html` dla pojedynczej strony. Nie trzeba ręcznie otwierać każdej sekcji: można obejrzeć adresy w inventory (przykład inspekcji poniżej). mdocs 0.1.0 nie podpowiada automatycznie prefiksów.
+Jeżeli nie znasz zakresu, sprawdź adresy interesujących stron i wybierz ich wspólną część ścieżki URL. W przypadku Pythona może to być `/3.13/library/` dla biblioteki standardowej albo dokładniejsze `/3.13/library/pathlib.html` dla pojedynczej strony. Nie trzeba ręcznie otwierać każdej sekcji: można obejrzeć adresy w inventory (przykład inspekcji poniżej). mdocs 0.1.1 nie podpowiada automatycznie prefiksów.
 
 Opcjonalna inspekcja na hoście z Pythonem 3; wykonuj ją na zaufanym, pobranym pliku inventory:
 
@@ -579,13 +579,13 @@ JOIN_ID=$(mdocs_local search --source python-sphinx-test --version 3.13 \
 mdocs_local get "$JOIN_ID" --max-chunks 1
 ```
 
-Jeśli nie ma wyniku z takim tytułem, wybierz odpowiedni `doc_id` z własnych wyników i sprawdź zakres indeksowania. W teście pełny dokument metody miał jeden chunk, `ordinal: 0`, `truncated: false` i `next_offset: null`. Wyszukiwanie Sphinx potrafi wskazać symbol precyzyjniej niż wyszukiwanie wyłącznie w treści całej strony. Ta sama informacja może jednak wystąpić w kilku dokumentach — mdocs 0.1.0 nie deduplikuje takich wyników.
+Jeśli nie ma wyniku z takim tytułem, wybierz odpowiedni `doc_id` z własnych wyników i sprawdź zakres indeksowania. W teście pełny dokument metody miał jeden chunk, `ordinal: 0`, `truncated: false` i `next_offset: null`. Wyszukiwanie Sphinx potrafi wskazać symbol precyzyjniej niż wyszukiwanie wyłącznie w treści całej strony. Ta sama informacja może jednak wystąpić w kilku dokumentach — mdocs 0.1.1 nie deduplikuje takich wyników.
 
 ## 6. Indeksowanie archiwów
 
 Oba testy wykorzystują tę samą zawartość plików `storage.txt` i `vyos.md`, ale archiwa przypisujemy do osobnych przestrzeni nazw: `homelab-archive` (ZIP) i `homelab-tar` (TAR.GZ). Dlatego w obu raportach oczekujemy `added: 2`, mimo że dokumenty o tej samej treści znajdują się już w przestrzeni `homelab`.
 
-mdocs 0.1.0 nie deduplikuje dokumentów globalnie na podstawie ich treści między różnymi przestrzeniami nazw ani różnymi URI. Wyszukiwanie bez `--source` obejmuje wszystkie przestrzenie nazw, więc ta sama informacja może pojawić się w wynikach wielokrotnie. Użyj filtra `--source`, aby ograniczyć wyniki do wybranej przestrzeni nazw.
+mdocs 0.1.1 nie deduplikuje dokumentów globalnie na podstawie ich treści między różnymi przestrzeniami nazw ani różnymi URI. Wyszukiwanie bez `--source` obejmuje wszystkie przestrzenie nazw, więc ta sama informacja może pojawić się w wynikach wielokrotnie. Użyj filtra `--source`, aby ograniczyć wyniki do wybranej przestrzeni nazw.
 
 ### 6.1. ZIP
 
@@ -626,7 +626,7 @@ mdocs_local search --version 1.0 --mode keyword --limit 10 -- "RAIDZ2"
 
 Oczekujemy trzech trafień zawierających tę samą informację: z pliku lokalnego w `homelab`, z ZIP w `homelab-archive` oraz z TAR.GZ w `homelab-tar`. Kolejność zależy od rankingu. Jawny filtr `--source homelab` pozostawi tylko wersję z lokalnego źródła.
 
-Ścieżka lokalizacji (URI) stanowi część tożsamości dokumentu. Indeksowanie tej samej treści z archiwum o innej nazwie lub pod inną ścieżką może utworzyć kolejny dokument, nawet wewnątrz tej samej przestrzeni nazw. W jednym z testów powtórzony import dał ponownie `added: 2`; sprawdź w takiej sytuacji URI, source, version i status poprzednich rewizji, ponieważ identyczny aktywny dokument pod tym samym URI i z tymi samymi etykietami powinien zostać rozpoznany jako unchanged. Nie istnieje dedykowane polecenie usunięcia całej przestrzeni nazw w mdocs 0.1.0. Do eksperymentów używaj oddzielnych przestrzeni nazw lub nowej bazy.
+Ścieżka lokalizacji (URI) stanowi część tożsamości dokumentu. Indeksowanie tej samej treści z archiwum o innej nazwie lub pod inną ścieżką może utworzyć kolejny dokument, nawet wewnątrz tej samej przestrzeni nazw. W jednym z testów powtórzony import dał ponownie `added: 2`; sprawdź w takiej sytuacji URI, source, version i status poprzednich rewizji, ponieważ identyczny aktywny dokument pod tym samym URI i z tymi samymi etykietami powinien zostać rozpoznany jako unchanged. Nie istnieje dedykowane polecenie usunięcia całej przestrzeni nazw w mdocs 0.1.1. Do eksperymentów używaj oddzielnych przestrzeni nazw lub nowej bazy.
 
 Szczegóły ustawiania limitów i dopuszczalne zakresy wartości: [Konfiguracja](CONFIGURATION_pl.md).
 
@@ -672,7 +672,7 @@ Kontener mdocs i narzędzie diagnostyczne będą korzystać z tej samej sieci i 
 Przy użyciu dowolnego z tych wariantów sprawdź dostępność endpointu z sieci kontenera:
 
 ```bash
-podman run --rm "${NET_ARGS[@]}" --entrypoint curl localhost/mdocs-tools:0.1.0 \
+podman run --rm "${NET_ARGS[@]}" --entrypoint curl localhost/mdocs-tools:0.1.1 \
   -fsS --max-time 10 "$MDOCS_TIKA_URL"
 ```
 
@@ -704,7 +704,7 @@ Bezpieczna postać polecenia:
 mdocs_local search --source pdf-test --mode keyword -- "--prune --all"
 ```
 
-Separator `--` rozwiązuje problem składni CLI, **nie wymusza dosłownego dopasowania**. W mdocs 0.1.0 wyrazy są tokenizowane, łączone alternatywą OR i oceniane przez BM25. Znaki interpunkcyjne nie są zachowywane w zapytaniu jako warunek identyczności; nie ma osobnego trybu EXACT. Możesz otrzymać wynik zawierający tylko jedno ze słów `prune` lub `all`.
+Separator `--` rozwiązuje problem składni CLI, **nie wymusza dosłownego dopasowania**. W mdocs 0.1.1 wyrazy są tokenizowane, łączone alternatywą OR i oceniane przez BM25. Znaki interpunkcyjne nie są zachowywane w zapytaniu jako warunek identyczności; nie ma osobnego trybu EXACT. Możesz otrzymać wynik zawierający tylko jedno ze słów `prune` lub `all`.
 
 ### 7.3. DOCX, XLSX, PPTX
 
@@ -740,7 +740,7 @@ XLSX_ID=$(mdocs_local search --source office-test --mode keyword \
 mdocs_local get "$XLSX_ID" --offset 0 --max-chunks 1
 ```
 
-W testowym XLSX pierwszy chunk zawierał nagłówki i wiersze z wartościami rozdzielanymi tabulatorami. Nie oznacza to jednak gwarancji, że każdy arkusz zostanie tak przetworzony, że pierwszy chunk zawsze będzie zawierał nagłówki albo że w kolejnych chunkach zostaną one powtórzone. Tika wydobywa tekst, a mdocs stosuje ogólne dzielenie tekstu; mdocs 0.1.0 nie jest parserem relacyjnych tabel ani formuł Excela. Analogicznie nie zachowuje gwarantowanych granic slajdów i stron PDF.
+W testowym XLSX pierwszy chunk zawierał nagłówki i wiersze z wartościami rozdzielanymi tabulatorami. Nie oznacza to jednak gwarancji, że każdy arkusz zostanie tak przetworzony, że pierwszy chunk zawsze będzie zawierał nagłówki albo że w kolejnych chunkach zostaną one powtórzone. Tika wydobywa tekst, a mdocs stosuje ogólne dzielenie tekstu; mdocs 0.1.1 nie jest parserem relacyjnych tabel ani formuł Excela. Analogicznie nie zachowuje gwarantowanych granic slajdów i stron PDF.
 
 ### 7.4. Test niedostępności Tika
 
@@ -820,7 +820,7 @@ mdocs_local get "$STORAGE_ID" --max-chunks 1
 mdocs_local get "$NEW_STORAGE_ID" --max-chunks 1
 ```
 
-Porównaj pola `active`, `revision` i treść. W mdocs 0.1.0 nie ma automatycznego usuwania starych rewizji (prune). Nie próbuj na podstawie tutorialu ręcznie usuwać historii przez SQL.
+Porównaj pola `active`, `revision` i treść. W mdocs 0.1.1 nie ma automatycznego usuwania starych rewizji (prune). Nie próbuj na podstawie tutorialu ręcznie usuwać historii przez SQL.
 
 ### 8.3. Usunięcie dokumentu ze źródła i synchronizacja
 
@@ -840,7 +840,7 @@ mdocs_local search --source homelab --version 1.0 --mode keyword -- "firewall"
 - Stosuj `--sync` przy skanowaniu pełnego, dedykowanego źródła.
 - Nie indeksuj pojedynczego pliku z `--sync` w przestrzeni nazw zawierającej także inne dokumenty, których nie zamierzasz dezaktywować.
 - W razie błędu skanu synchronizacja nie dezaktywuje brakujących dokumentów.
-- W mdocs 0.1.0 zdalne źródła WWW i Sphinx nie są synchronizowane przez usuwanie brakujących wpisów.
+- W mdocs 0.1.1 zdalne źródła WWW i Sphinx nie są synchronizowane przez usuwanie brakujących wpisów.
 
 Przywrócenie pliku:
 
@@ -874,7 +874,7 @@ Ten etap jest opcjonalny. Jeśli nie masz usług modelowych, [przejdź do punktu
 
 BM25 ocenia dopasowanie słów, podczas gdy embedding przedstawia tekst jako wektor liczbowy. Wyszukiwanie semantyczne porównuje wektor zapytania z wektorami wcześniej zapisanych chunków. Pozwala wyszukać teksty opisujące podobne pojęcia nawet bez dosłownego dopasowania wyrazów.
 
-W mdocs 0.1.0 model embeddingowy otrzymuje tytuł, nagłówek i treść fragmentu. Wektory są normalizowane oraz przechowywane jako liczby 32-bitowe w SQLite. Podczas wyszukiwania program generuje wektor dla samego zapytania i liczy podobieństwo cosinusowe do wektorów aktywnych chunków powiązanych z tym samym modelem. RRF (Reciprocal Rank Fusion) łączy rankingi BM25 i wektorowy na podstawie pozycji kandydatów. Opcjonalny reranker ponownie ocenia wybraną grupę kandydatów względem zapytania.
+W mdocs 0.1.1 model embeddingowy otrzymuje tytuł, nagłówek i treść fragmentu. Wektory są normalizowane oraz przechowywane jako liczby 32-bitowe w SQLite. Podczas wyszukiwania program generuje wektor dla samego zapytania i liczy podobieństwo cosinusowe do wektorów aktywnych chunków powiązanych z tym samym modelem. RRF (Reciprocal Rank Fusion) łączy rankingi BM25 i wektorowy na podstawie pozycji kandydatów. Opcjonalny reranker ponownie ocenia wybraną grupę kandydatów względem zapytania.
 
 ```mermaid
 flowchart LR
@@ -928,7 +928,7 @@ CA_ARGS=(-v "$HOME/certs:/certs:ro,z" -e MDOCS_CA_BUNDLE)
 
 Ścieżka `$HOME/certs` oraz nazwa pliku `ca-bundle.crt` są przykładami. Możesz użyć dowolnego katalogu i nazwy pliku, np. `/certs/company-ca.pem`, pod warunkiem odpowiedniej konfiguracji zmiennej `MDOCS_CA_BUNDLE`. Plik musi zawierać certyfikaty zaufanych CA w formacie PEM, nie prywatne klucze. Nie montuj katalogu zawierającego niepotrzebne sekrety.
 
-**Jak mdocs wykorzystuje własny bundle:** mdocs 0.1.0 przekazuje wskazany plik do `ssl.create_default_context(cafile=...)`. Oznacza to, że zaufanie w tym kontekście TLS opiera się na certyfikatach z tego pliku, zamiast automatycznie dołączać je do domyślnego zestawu. mdocs nie nadpisuje jednak systemowego pliku CA wewnątrz kontenera.
+**Jak mdocs wykorzystuje własny bundle:** mdocs 0.1.1 przekazuje wskazany plik do `ssl.create_default_context(cafile=...)`. Oznacza to, że zaufanie w tym kontekście TLS opiera się na certyfikatach z tego pliku, zamiast automatycznie dołączać je do domyślnego zestawu. mdocs nie nadpisuje jednak systemowego pliku CA wewnątrz kontenera.
 
 - Jeżeli wszystkie używane endpointy HTTPS korzystają wyłącznie z Twojego zaufanego wewnętrznego CA i przedstawiają prawidłowy łańcuch certyfikatów, plik z samym certyfikatem tego CA może wystarczyć.
 - Jeżeli mdocs ma korzystać również z publicznych serwisów HTTPS, np. dokumentacji online, przygotuj bundle obejmujący potrzebne publiczne CA oraz własny wewnętrzny CA. To samo ustawienie dotyczy klienta HTTP używanego do pobierania stron, Tika, embeddingów i rerankingu.
@@ -962,7 +962,7 @@ Dla typowej bramy LiteLLM sprawdź z tego samego środowiska kontenerowego endpo
 
 ```bash
 podman run --rm -e API_BASE -e MDOCS_API_KEY -e MDOCS_EMBEDDING_MODEL \
-  "${CA_ARGS[@]}" --entrypoint /bin/bash localhost/mdocs-tools:0.1.0 \
+  "${CA_ARGS[@]}" --entrypoint /bin/bash localhost/mdocs-tools:0.1.1 \
   -c 'set -e -o pipefail
       ca=()
       if [ -n "${MDOCS_CA_BUNDLE:-}" ]; then
@@ -1020,7 +1020,7 @@ Zapytanie dotyczy odporności na awarie kilku dysków. W tekście storage.txt wy
 
 `--mode hybrid` wymusza próbę wyszukiwania hybrydowego, niezależnie od ustawienia `semantic`. `--mode auto` korzysta z konfiguracji serwera. `--mode keyword` pomija zarówno obliczanie wektora zapytania, jak i reranking.
 
-Wynik semantyczny może zawierać również słabo powiązane fragmenty, zwłaszcza w małej bazie. W mdocs 0.1.0 nie ma minimalnego progu trafności; sam fakt zwrócenia wyniku nie dowodzi, że dokument zawiera odpowiedź.
+Wynik semantyczny może zawierać również słabo powiązane fragmenty, zwłaszcza w małej bazie. W mdocs 0.1.1 nie ma minimalnego progu trafności; sam fakt zwrócenia wyniku nie dowodzi, że dokument zawiera odpowiedź.
 
 ### 9.6. Reranking
 
@@ -1028,7 +1028,7 @@ Opcjonalnie sprawdź sam endpoint przed testem mdocs. W niektórych środowiskac
 
 ```bash
 podman run --rm -e MDOCS_API_KEY -e MDOCS_RERANK_URL -e MDOCS_RERANK_MODEL \
-  "${CA_ARGS[@]}" --entrypoint /bin/bash localhost/mdocs-tools:0.1.0 \
+  "${CA_ARGS[@]}" --entrypoint /bin/bash localhost/mdocs-tools:0.1.1 \
   -c 'set -e -o pipefail
       ca=()
       if [ -n "${MDOCS_CA_BUNDLE:-}" ]; then
@@ -1113,7 +1113,7 @@ Przy założeniu, że wcześniejszy backfill był kompletny, pierwsze wywołanie
 
 ### 9.9. Co zrobić po zmianie modelu embeddingowego?
 
-mdocs 0.1.0 identyfikuje model na podstawie pary `embedding_url` i `embedding_model`. Jeśli zmienisz model lub endpoint, wygeneruj wektory dla aktywnych chunków przy użyciu `mdocs_model embed` w nowej konfiguracji. **Nie musisz od nowa pobierać i indeksować dokumentacji.**
+mdocs 0.1.1 identyfikuje model na podstawie pary `embedding_url` i `embedding_model`. Jeśli zmienisz model lub endpoint, wygeneruj wektory dla aktywnych chunków przy użyciu `mdocs_model embed` w nowej konfiguracji. **Nie musisz od nowa pobierać i indeksować dokumentacji.**
 
 Nie podmieniaj wag modelu pod identycznym aliasem i adresem, ponieważ mdocs nie rozpozna tej zmiany i może nadal używać starych wektorów. Zastosuj odrębną nazwę modelu lub URL, a potem wykonaj backfill. Równa liczba wymiarów nie gwarantuje zgodności przestrzeni wektorowych. Poprzednie embeddingi pozostają w bazie. Przy zmianie jedynie rerankera nie trzeba ponownie wyliczać wektorów.
 
@@ -1186,7 +1186,7 @@ Użyj zwykłej sesji użytkownika, który zbudował obraz rootless. Jeśli jeste
 ```bash
 cd "$HOME"
 export TEST_DIR="$HOME/mdocs-tutorial"
-export MDOCS_IMAGE=localhost/mdocs:0.1.0
+export MDOCS_IMAGE=localhost/mdocs:0.1.1
 
 npx -y @modelcontextprotocol/inspector@latest \
   podman run --rm -i --name mdocs-inspector \
@@ -1204,7 +1204,7 @@ To polecenie wymaga Node.js i dostępu npm do pakietu Inspectora, jeśli nie jes
 
 Otwórz adres Inspectora podany przez npx w przeglądarce lokalnej. Jeżeli host jest zdalny, możesz użyć sesji pulpitu zdalnego/VNC na nim. Nie publikuj portów ani tokena dostępowego Inspectora w internecie. Połącz się z serwerem (Connect), przejdź do zakładki Tools i wyświetl listę narzędzi.
 
-W mdocs 0.1.0 dostępne są narzędzia: `list_sources`, `search_docs`, `get_document`, `document_history`. W protokole powinny być widoczne udane initialize, notifications/initialized i tools/list. Nie ma narzędzia do zmiany bazy przez MCP.
+W mdocs 0.1.1 dostępne są narzędzia: `list_sources`, `search_docs`, `get_document`, `document_history`. W protokole powinny być widoczne udane initialize, notifications/initialized i tools/list. Nie ma narzędzia do zmiany bazy przez MCP.
 
 ### 11.2. list_sources — lista przestrzeni nazw
 
@@ -1364,7 +1364,7 @@ podman run --rm --name mdocs-http-test \
 | `--port 8080` | Port procesu serwera wewnątrz kontenera. |
 | `-p 127.0.0.1:18087:8080` (Podman) | Publikacja portu tylko na localhost hosta; klient używa portu 18087. |
 
-Serwer powinien zgłosić start Uvicorn na porcie 8080. Nie publikujemy go na wszystkich interfejsach hosta, ponieważ bezpośredni endpoint mdocs 0.1.0 nie zapewnia wbudowanego uwierzytelniania. Dostęp z innych hostów wymaga odrębnie zaprojektowanej kontroli dostępu. Domyślna ochrona DNS rebinding zezwala na lokalne nazwy i adresy; niestandardowe hosty i origin wymagają odpowiedniej konfiguracji, a nie wyłączenia ochrony.
+Serwer powinien zgłosić start Uvicorn na porcie 8080. Nie publikujemy go na wszystkich interfejsach hosta, ponieważ bezpośredni endpoint mdocs 0.1.1 nie zapewnia wbudowanego uwierzytelniania. Dostęp z innych hostów wymaga odrębnie zaprojektowanej kontroli dostępu. Domyślna ochrona DNS rebinding zezwala na lokalne nazwy i adresy; niestandardowe hosty i origin wymagają odpowiedniej konfiguracji, a nie wyłączenia ochrony.
 
 ### 12.2. Połączenie i wyszukiwanie
 
@@ -1402,7 +1402,7 @@ W logach kontenera dla poprawnego wywołania widać `POST /mcp HTTP/1.1` i kod 2
 
 ### 12.3. Prosty test bez przeglądarki
 
-mdocs 0.1.0 udostępnia bezstanowy Streamable HTTP z odpowiedziami JSON. Poniższe wywołanie sprawdza samo narzędzie, nie zastępuje pełnego klienta MCP z negocjacją protokołu:
+mdocs 0.1.1 udostępnia bezstanowy Streamable HTTP z odpowiedziami JSON. Poniższe wywołanie sprawdza samo narzędzie, nie zastępuje pełnego klienta MCP z negocjacją protokołu:
 
 ```bash
 curl -fsS -X POST http://127.0.0.1:18087/mcp \
@@ -1424,7 +1424,7 @@ Testy bezpośredniego HTTP potwierdziły inicjalizację, listę narzędzi i dzia
 
 Lista kontrolna do odznaczania po własnych testach:
 
-- [ ] Obraz i wersja 0.1.0, konfiguracja i pusta baza działają.
+- [ ] Obraz i wersja 0.1.1, konfiguracja i pusta baza działają.
 - [ ] TXT/Markdown: dwa dokumenty, cztery chunki, wyszukiwanie i odczyt bez sieci.
 - [ ] SQLite: tabele i metadane można odczytać z kontenera.
 - [ ] WWW: pojedyncza strona, odczyt wybranego chunka.
@@ -1447,5 +1447,5 @@ Szczegóły działania i dalsze kroki:
 - [Dokumentacja MCP](MCP-REFERENCE_pl.md) — parametry narzędzi, format odpowiedzi i transporty.
 - [Wdrożenie](DEPLOYMENT_pl.md) — etap uruchamiania poza lokalnym testem.
 - [Rozwiązywanie problemów](TROUBLESHOOTING_pl.md) — diagnostyka.
-- [Dokumentacja testów](VALIDATION_pl.md) — rzeczywisty zakres weryfikacji wersji 0.1.0.
+- [Dokumentacja testów](VALIDATION_pl.md) — rzeczywisty zakres weryfikacji wersji 0.1.1.
 - [Mapa rozwoju](ROADMAP_pl.md) — ograniczenia i planowane rozszerzenia.

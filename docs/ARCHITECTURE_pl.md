@@ -1,10 +1,10 @@
 [Powrót do README](../README_pl.md)
 
-# Architektura programu — mdocs 0.1.0
+# Architektura programu — mdocs 0.1.1
 
 Dokument opisuje wewnętrzne działanie `mdocs`: pobieranie i przetwarzanie dokumentacji, podział tekstu na chunki, zapis w SQLite, wyszukiwanie tekstowe i semantyczne oraz przekazywanie wyników klientom MCP.
 
-Opis dotyczy implementacji `mdocs 0.1.0`, a nie funkcji planowanych w kolejnych wydaniach.
+Opis dotyczy implementacji `mdocs 0.1.1`, a nie funkcji planowanych w kolejnych wydaniach.
 
 ## Spis treści
 
@@ -148,7 +148,7 @@ Nie są to limity całkowitego zużycia pamięci. Szczegóły wartości konfigur
 
 Chunk to fragment tekstu przygotowany podczas indeksowania, jeszcze przed pojawieniem się jakiegokolwiek zapytania. Stanowi podstawową jednostkę wyszukiwania tekstowego, wyszukiwania wektorowego oraz ponownej oceny trafności.
 
-`mdocs 0.1.0` stosuje podział strukturalny dla Markdown i podział według długości tekstu. Nie wykorzystuje modelu AI do wybierania miejsc podziału.
+`mdocs 0.1.1` stosuje podział strukturalny dla Markdown i podział według długości tekstu. Nie wykorzystuje modelu AI do wybierania miejsc podziału.
 
 ### 3.1. Podział Markdown
 
@@ -338,7 +338,7 @@ Indeks używa tokenizera `porter unicode61`, który m.in. rozpoznaje słowa Unic
 
 ### 6.1. Ocena BM25
 
-BM25 ocenia trafność na podstawie m.in. częstości wystąpień wyszukiwanych słów i długości fragmentu. W `mdocs 0.1.0` pola indeksu mają różne wagi:
+BM25 ocenia trafność na podstawie m.in. częstości wystąpień wyszukiwanych słów i długości fragmentu. W `mdocs 0.1.1` pola indeksu mają różne wagi:
 
 | Pole | Waga |
 | --- | --- |
@@ -488,7 +488,7 @@ Diagram przedstawia minimalną ścieżkę odszukania i odczytu fragmentu. W tryb
 
 `snippet` jest skrótem treści utworzonym na potrzeby odpowiedzi wyszukiwania. Dla wyników FTS5 zawiera zwykle wyróżnione słowa w nawiasach kwadratowych. Dla wyników wektorowych bez odpowiednika FTS5 jest to początkowy fragment tekstu chunka. Pełny tekst można odczytać przez `get_document`.
 
-Parametr `max_output_tokens` ogranicza rozmiar danych odpowiedzi, ale jego nazwa jest umowna: w implementacji `mdocs 0.1.0` rozmiar jest liczony w bajtach zwartego JSON zakodowanego w UTF-8. Nie jest to licznik tokenów konkretnego modelu ani limit całej wiadomości MCP wraz z obudową protokołu.
+Parametr `max_output_tokens` ogranicza rozmiar danych odpowiedzi, ale jego nazwa jest umowna: w implementacji `mdocs 0.1.1` rozmiar jest liczony w bajtach zwartego JSON zakodowanego w UTF-8. Nie jest to licznik tokenów konkretnego modelu ani limit całej wiadomości MCP wraz z obudową protokołu.
 
 W razie przekroczenia budżetu program może skrócić `snippet` lub zwrócić mniej wyników. Odczyt dokumentu obsługuje stronnicowanie na poziomie chunków i znaków w obrębie chunka, co pozwala klientowi pobrać kolejną część tekstu przy następnym wywołaniu.
 

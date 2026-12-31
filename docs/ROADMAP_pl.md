@@ -2,7 +2,7 @@
 
 # Mapa rozwoju — mdocs
 
-Dokument przedstawia znane ograniczenia `mdocs 0.1.0` i możliwe kierunki dalszego rozwoju. Nie jest opisem funkcji dostępnych w aktualnej wersji ani harmonogramem wydań.
+Dokument przedstawia znane ograniczenia `mdocs 0.1.1` i możliwe kierunki dalszego rozwoju. Nie jest opisem funkcji dostępnych w aktualnej wersji ani harmonogramem wydań.
 
 Trzy zadania dotyczące autoryzacji usług zewnętrznych zostały wskazane do realizacji. Pozostałe rozszerzenia są propozycjami do rozważenia.
 
@@ -34,7 +34,7 @@ Rozszerzenia nie powinny wymuszać zmiany sposobu wdrożenia na użytkownikach k
 
 ## 2. Autoryzacja usług zewnętrznych
 
-### 2.1. Stan w wersji 0.1.0
+### 2.1. Stan w wersji 0.1.1
 
 | Usługa      | Adres konfiguracyjny | Klucz API                                 |
 | ----------- | -------------------- | ----------------------------------------- |
@@ -104,7 +104,7 @@ Obecnie `limit` określa maksymalną liczbę wyników, a nie minimalny poziom ic
 
 Ewentualny próg trafności powinien uwzględniać metodę rankingu. Wartości `score` z BM25, RRF i różnych rerankerów nie są bezpośrednio porównywalne.
 
-Warto rozważyć niezależne limity kandydatów dla BM25, wyszukiwania wektorowego oraz rerankera. W `mdocs 0.1.0` liczba kandydatów jest wyznaczana przez `max(candidate_k, limit)`, a połączenie obu list ograniczane jest do tej samej liczby przed rerankingiem. Rzeczywista liczba trafień może być mniejsza.
+Warto rozważyć niezależne limity kandydatów dla BM25, wyszukiwania wektorowego oraz rerankera. W `mdocs 0.1.1` liczba kandydatów jest wyznaczana przez `max(candidate_k, limit)`, a połączenie obu list ograniczane jest do tej samej liczby przed rerankingiem. Rzeczywista liczba trafień może być mniejsza.
 
 Przyszła konfiguracja powinna pozwolić dostosować liczbę fragmentów przekazywanych rerankerowi do ograniczeń jego API i modelu, z jednoznacznym raportowaniem przyjętego limitu oraz zachowania w razie błędu usługi.
 
@@ -145,7 +145,7 @@ Warto rozważyć tryb rozpoznawania źródła, który przed indeksowaniem przeds
 
 ### 5.2. Kontrolowana synchronizacja zdalnych źródeł
 
-W wersji `0.1.0` opcja `--sync` może oznaczyć brakujące dokumenty jako nieaktywne po zakończonym kompletnym skanowaniu lokalnego źródła. Usuwanie na podstawie skanowania zdalnego jest celowo wyłączone, ponieważ crawler nie może zagwarantować kompletności wyników.
+W wersji `0.1.1` opcja `--sync` może oznaczyć brakujące dokumenty jako nieaktywne po zakończonym kompletnym skanowaniu lokalnego źródła. Usuwanie na podstawie skanowania zdalnego jest celowo wyłączone, ponieważ crawler nie może zagwarantować kompletności wyników.
 
 Przed rozszerzeniem tej funkcji na zdalne źródła należy opracować mechanizm wiarygodnego stwierdzania kompletności ich zawartości. Brak dokumentu w odpowiedzi zdalnego serwera nie powinien automatycznie powodować dezaktywacji jego ostatniej poprawnej rewizji.
 
@@ -195,7 +195,7 @@ Zmiana rerankera sama w sobie nie wymaga przeliczania zapisanych embeddingów, p
 
 ### 6.3. Skalowanie wyszukiwania wektorowego
 
-Wersja `0.1.0` przeszukuje wektory w partiach, wykonując skanowanie liniowe pasujących rekordów w SQLite. Liczba porównań wzrasta wraz z liczbą wektorów w przeszukiwanym zakresie.
+Wersja `0.1.1` przeszukuje wektory w partiach, wykonując skanowanie liniowe pasujących rekordów w SQLite. Liczba porównań wzrasta wraz z liczbą wektorów w przeszukiwanym zakresie.
 
 Przed wyborem specjalizowanego indeksu ANN (Approximate Nearest Neighbour — przybliżone wyszukiwanie najbliższych wektorów) należy zmierzyć czas wyszukiwania, zużycie pamięci i wpływ na trafność na zbiorach o różnych rozmiarach.
 
@@ -207,7 +207,7 @@ Szczegóły istniejącej struktury danych: [Baza danych](DATABASE_pl.md).
 
 ### 7.1. Uwierzytelnianie i dostęp do przestrzeni nazw
 
-`mdocs 0.1.0` nie zapewnia wbudowanego uwierzytelniania klientów HTTP ani rozdzielania ich uprawnień według `source`. Listy `http_allowed_hosts` i `http_allowed_origins` stanowią element ochrony transportu, ale nie identyfikują użytkowników.
+`mdocs 0.1.1` nie zapewnia wbudowanego uwierzytelniania klientów HTTP ani rozdzielania ich uprawnień według `source`. Listy `http_allowed_hosts` i `http_allowed_origins` stanowią element ochrony transportu, ale nie identyfikują użytkowników.
 
 Możliwe kierunki rozwoju to opcjonalne uwierzytelnianie i kontrola dostępu do przestrzeni nazw. Wdrożenia korzystające z zewnętrznej bramy powinny zachować możliwość zarządzania dostępem na poziomie tej bramy.
 

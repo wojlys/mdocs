@@ -1,10 +1,10 @@
 [Powrót do README](../README_pl.md)
 
-# Baza danych — mdocs 0.1.0
+# Baza danych — mdocs 0.1.1
 
 SQLite jest centralnym magazynem danych programu `mdocs`. Przechowuje dokumentację po ekstrakcji tekstu, chunki, indeks pełnotekstowy, embeddingi i historię rewizji.
 
-Dokument opisuje strukturę bazy, sposób odczytu danych za pomocą `sqlite3` oraz operacje administracyjne, takie jak tworzenie kopii zapasowej, przywracanie danych i odbudowa indeksu FTS5. W przykładach korzystamy z kontenerów Podman oraz schematu bazy w wersji `1`, używanego przez `mdocs 0.1.0`.
+Dokument opisuje strukturę bazy, sposób odczytu danych za pomocą `sqlite3` oraz operacje administracyjne, takie jak tworzenie kopii zapasowej, przywracanie danych i odbudowa indeksu FTS5. W przykładach korzystamy z kontenerów Podman oraz schematu bazy w wersji `1`, używanego przez `mdocs 0.1.1`.
 
 Jeżeli interesuje Cię sposób przetwarzania dokumentów przed zapisaniem ich w bazie, zobacz [Architekturę programu](ARCHITECTURE_pl.md).
 
@@ -20,7 +20,7 @@ Jeżeli interesuje Cię sposób przetwarzania dokumentów przed zapisaniem ich w
 - [8. Kopia zapasowa i odtwarzanie danych](#8-kopia-zapasowa-i-odtwarzanie-danych)
 - [9. Odbudowa indeksu i sprawdzanie spójności](#9-odbudowa-indeksu-i-sprawdzanie-spójności)
 - [10. Współbieżność i rozmiar bazy](#10-współbieżność-i-rozmiar-bazy)
-- [11. Zakres operacji administracyjnych w wersji 0.1.0](#11-zakres-operacji-administracyjnych-w-wersji-010)
+- [11. Zakres operacji administracyjnych w wersji 0.1.1](#11-zakres-operacji-administracyjnych-w-wersji-010)
 
 ## 1. Lokalizacja i inicjalizacja bazy
 
@@ -29,8 +29,8 @@ W standardowym obrazie kontenera plik bazy znajduje się pod ścieżką `/data/m
 Katalog `/data` powinien znajdować się na trwałym nośniku, dostępnym niezależnie od cyklu życia kontenera. Przykładowo można zamontować katalog hosta w kontenerze jako bind mount.
 
 ```bash
-export MDOCS_IMAGE=localhost/mdocs:0.1.0
-export MDOCS_TOOLS_IMAGE=localhost/mdocs-tools:0.1.0
+export MDOCS_IMAGE=localhost/mdocs:0.1.1
+export MDOCS_TOOLS_IMAGE=localhost/mdocs-tools:0.1.1
 export DATA_DIR="$HOME/mdocs-tutorial/data"
 ```
 
@@ -146,7 +146,7 @@ W interaktywnej sesji SQLite:
 
 Polecenia rozpoczynające się kropką są poleceniami powłoki SQLite CLI, a nie instrukcjami SQL. Nie dodawaj do nich średnika. Zapytania SQL kończy się średnikiem.
 
-Oczekiwany zestaw tabel w `mdocs 0.1.0`:
+Oczekiwany zestaw tabel w `mdocs 0.1.1`:
 
 ```text
 chunks              chunks_fts_data     documents
@@ -304,7 +304,7 @@ Wyszukiwanie wektorowe filtruje zapisane wektory według `model_key` i wymiaru w
 SELECT version FROM schema_version;
 ```
 
-W `mdocs 0.1.0` wynik powinien wynosić `1`. Jest to wersja struktury bazy, a nie wersja aplikacji ani etykieta wersji dokumentacji.
+W `mdocs 0.1.1` wynik powinien wynosić `1`. Jest to wersja struktury bazy, a nie wersja aplikacji ani etykieta wersji dokumentacji.
 
 Nie zmieniaj tej wartości ręcznie, aby wymusić odczyt bazy utworzonej przez inną wersję aplikacji. Zmiana numeru nie przeprowadza migracji struktury tabel.
 
@@ -613,7 +613,7 @@ Przy braku równoczesnych aktualizacji liczniki powinny być jednakowe. W przepr
 
 ### 8.3. Odtwarzanie bazy
 
-W `mdocs 0.1.0` nie ma osobnego polecenia `db restore`. Najprościej przywrócić dane przez utworzenie nowej roboczej kopii ze zweryfikowanego backupu i wskazanie jej jako pliku bazy. Oryginał oraz sam backup pozostają wtedy zachowane.
+W `mdocs 0.1.1` nie ma osobnego polecenia `db restore`. Najprościej przywrócić dane przez utworzenie nowej roboczej kopii ze zweryfikowanego backupu i wskazanie jej jako pliku bazy. Oryginał oraz sam backup pozostają wtedy zachowane.
 
 ```bash
 podman run --rm --network none \
@@ -641,7 +641,7 @@ Kopiowanie z innego nośnika powinno odbywać się na zamkniętym, samodzielnym 
 
 ### 9.1. Odbudowa FTS5
 
-`mdocs db rebuild` ponownie buduje indeks FTS5 na podstawie zawartości tabeli `chunks`. Zgodnie z kodem `mdocs 0.1.0` wykonuje polecenie specjalne FTS5:
+`mdocs db rebuild` ponownie buduje indeks FTS5 na podstawie zawartości tabeli `chunks`. Zgodnie z kodem `mdocs 0.1.1` wykonuje polecenie specjalne FTS5:
 
 ```sql
 INSERT INTO chunks_fts(chunks_fts) VALUES('rebuild');
@@ -734,9 +734,9 @@ PRAGMA freelist_count;
 
 Rozmiar strony i liczba stron pozwalają oszacować rozmiar logiczny głównej bazy. `freelist_count` informuje o liczbie stron dostępnych do ponownego użycia. Nie uwzględnia automatycznie wszystkich danych w plikach pomocniczych WAL i SHM.
 
-SQLite posiada polecenie `VACUUM`, które może skompaktować bazę po fizycznym usunięciu danych. Nie usuwa jednak rewizji tylko dlatego, że są oznaczone jako nieaktywne. W `mdocs 0.1.0` nie ma dedykowanego polecenia CLI do kompaktowania; takie czynności konserwacyjne wymagają odrębnego planu, kopii zapasowej i miejsca na dysku.
+SQLite posiada polecenie `VACUUM`, które może skompaktować bazę po fizycznym usunięciu danych. Nie usuwa jednak rewizji tylko dlatego, że są oznaczone jako nieaktywne. W `mdocs 0.1.1` nie ma dedykowanego polecenia CLI do kompaktowania; takie czynności konserwacyjne wymagają odrębnego planu, kopii zapasowej i miejsca na dysku.
 
-## 11. Zakres operacji administracyjnych w wersji 0.1.0
+## 11. Zakres operacji administracyjnych w wersji 0.1.1
 
 | Polecenie | Zmiana dokonywana w bazie |
 | --- | --- |

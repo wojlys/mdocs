@@ -1,8 +1,8 @@
 [Back to README](../README.md)
 
-# Configuration — mdocs 0.1.0
+# Configuration — mdocs 0.1.1
 
-A reference to the settings of `mdocs`, its TOML configuration file, environment variables, and how they interact. This document covers all configuration parameters available in version 0.1.0, their default values, permitted ranges, and configuration examples.
+A reference to the settings of `mdocs`, its TOML configuration file, environment variables, and how they interact. This document covers all configuration parameters available in version 0.1.1, their default values, permitted ranges, and configuration examples.
 
 For first-time setup, see the [tutorial](TUTORIAL.md). For the syntax of all commands and options, see the [CLI reference](CLI-REFERENCE.md).
 
@@ -14,7 +14,7 @@ Do not set the same option in both TOML and the environment without a deliberate
 
 The test environment used LiteLLM as an AI gateway that centralizes access to models, provides consistent API interfaces, enables shared API key management, and exposes MCP servers through a single integration point. LiteLLM is not required by `mdocs`: the embedding and reranking service URLs can point directly to APIs compatible with the required protocols. Use your own URLs and model aliases in your environment. Specifying the URLs does not automatically enable either model service; `semantic` and `rerank` are independent switches. Enable them deliberately if the services are available and you want to use them.
 
-The following `/data/config.toml` file includes all TOML keys available in `mdocs 0.1.0`, grouped by purpose. URLs using the `example.internal` domain are examples. Before indexing all sources, adapt the locations, mount the files, and ensure the services are accessible. Remove any source definitions you do not need. The `ca_bundle` key is commented out because TOML does not support a `null` value and a custom CA file is optional.
+The following `/data/config.toml` file includes all TOML keys available in `mdocs 0.1.1`, grouped by purpose. URLs using the `example.internal` domain are examples. Before indexing all sources, adapt the locations, mount the files, and ensure the services are accessible. Remove any source definitions you do not need. The `ca_bundle` key is commented out because TOML does not support a `null` value and a custom CA file is optional.
 
 ```toml
 # Database and text processing
@@ -124,7 +124,7 @@ mdocs index
 
 Running `mdocs index` without arguments processes all `[[sources]]` definitions in sequence and returns a separate JSON report for each. It does not generate embeddings automatically (use `mdocs index --embed` or run `mdocs embed` separately). Nor does it mean automatic periodic indexing or removal of missing files. In a container, you must also mount the appropriate directories and provide network connectivity; see the example in [section 4.2](#42-indexing-multiple-sources).
 
-The behavior of `mdocs index` without arguments was tested against the version 0.1.0 code with five definitions: `web`, `sphinx`, local Markdown, local PDF, and `auto`. The test used local files and simulated HTTP/Tika services; the first execution added documents from all five sources, and the second reported them as unchanged. This was not a connectivity test against the example URLs in the TOML file above.
+The behavior of `mdocs index` without arguments was tested against the version 0.1.1 code with five definitions: `web`, `sphinx`, local Markdown, local PDF, and `auto`. The test used local files and simulated HTTP/Tika services; the first execution added documents from all five sources, and the second reported them as unchanged. This was not a connectivity test against the example URLs in the TOML file above.
 
 The following sections describe the groups of settings in this file. The 🟥 symbol indicates that a key has no corresponding CLI option. In the tables, "Empty variable" means a variable that exists but has the value `""`, rather than one that is unset.
 
@@ -173,7 +173,7 @@ Selecting a different TOML file does not automatically switch databases. To use 
 podman run --rm --network none \
   -v "$HOME/mdocs-test/data:/data:z" \
   -e MDOCS_DB_PATH=/data/mdocs-backup-test.sqlite3 \
-  localhost/mdocs:0.1.0 db stats
+  localhost/mdocs:0.1.1 db stats
 ```
 
 ### 1.2. Initialization
@@ -183,11 +183,11 @@ For the examples below, we use the persistent data directory prepared in the [tu
 ```bash
 podman run --rm --network none \
   -v "$HOME/mdocs-test/data:/data:z" \
-  localhost/mdocs:0.1.0 config init
+  localhost/mdocs:0.1.1 config init
 
 podman run --rm --network none \
   -v "$HOME/mdocs-test/data:/data:z" \
-  localhost/mdocs:0.1.0 db init
+  localhost/mdocs:0.1.1 db init
 ```
 
 `config init` creates an example configuration and never overwrites an existing file. It contains default service URLs from the original development environment and a commented-out source definition. These are not required external project services — if you use optional services, adapt their URLs and model names to your environment.
@@ -291,7 +291,7 @@ podman run --rm --network none \
   -v "$HOME/mdocs-test/data:/data:z" \
   -e MDOCS_CHUNK_CHARS \
   -e MDOCS_SEMANTIC \
-  localhost/mdocs:0.1.0 config show
+  localhost/mdocs:0.1.1 config show
 ```
 
 Values exported in the host shell are not automatically passed to the container. Podman's `-e NAME` option passes the value of that variable from the shell, whereas `-e NAME=VALUE` sets the value directly for that container. Use uppercase `MDOCS_*` names — the mechanism that skips TOML values checks the exact uppercase variable names.
@@ -305,7 +305,7 @@ MDOCS_CHUNK_CHARS=4096
 MDOCS_MAX_OUTPUT_TOKENS=6000
 ```
 
-and pass it using Podman's `--env-file /path/to/mdocs.env` option. `mdocs 0.1.0` does not automatically load a `.env` file from the working directory.
+and pass it using Podman's `--env-file /path/to/mdocs.env` option. `mdocs 0.1.1` does not automatically load a `.env` file from the working directory.
 
 **Note on empty values:**
 
@@ -321,7 +321,7 @@ Running `unset NAME` in the host terminal removes the variable from the current 
 
 Global settings are validated when the configuration is loaded (including by `config show`). Unknown global TOML keys produce the error `Extra inputs are not permitted`. The numeric ranges listed below are enforced by the program. Invalid JSON passed in a list environment variable causes a settings loading error.
 
-Unknown fields inside an individual source definition may be ignored without error in `mdocs 0.1.0`. Therefore, check the output of `config show` after changing `[[sources]]` as well. Validating an endpoint URL as a `string` does not confirm its availability or compatibility with the required protocol.
+Unknown fields inside an individual source definition may be ignored without error in `mdocs 0.1.1`. Therefore, check the output of `config show` after changing `[[sources]]` as well. Validating an endpoint URL as a `string` does not confirm its availability or compatibility with the required protocol.
 
 ## 3. Global parameters
 
@@ -365,7 +365,7 @@ With `chunk_chars = 256`, the algorithm first creates three sections based on th
 | `1` | `Network / DNS` | `## DNS\nName server: 192.0.2.53.` |
 | `2` | `Backups` | `# Backups\nPerform backups daily.` |
 
-The result was verified against the actual version 0.1.0 algorithm. For longer documents, the program does not mechanically split the text at fixed character intervals:
+The result was verified against the actual version 0.1.1 algorithm. For longer documents, the program does not mechanically split the text at fixed character intervals:
 
 1. In Markdown, it first splits the document at ATX headings (`#`, `##`, …, `######`) outside recognized code blocks. Each section has its own heading path.
 2. If a section exceeds the limit, the program prefers a line break in the second half of the permitted length, followed by a space.
@@ -380,7 +380,7 @@ When choosing a value, also consider model context limits: `mdocs` limits the nu
 
 Changing `chunk_chars` for an existing database requires reindexing all documents whose chunking you want to adjust to the new value. If the change is intended to cover the entire database, reprocess all sources, including those indexed outside TOML. If the resulting chunking changes, the program creates a new active document revision (the previous revision and its chunks remain in the database, but the document is marked `active = 0`; chunks themselves have no separate `active` field). If both chunking and content remain identical, no new revision is created. If you use semantic search, generate missing embeddings for the new active chunks with `mdocs embed`.
 
-Version `0.1.0` does not offer configurable chunk overlap, a minimum chunk size, or a maximum Markdown heading level.
+Version `0.1.1` does not offer configurable chunk overlap, a minimum chunk size, or a maximum Markdown heading level.
 
 🟥 No CLI option for `chunk_chars`. An empty `MDOCS_CHUNK_CHARS` causes a parameter validation error.
 
@@ -434,7 +434,7 @@ The `timeout` parameter specifies how long `mdocs` waits for individual HTTP ope
 | `api_key` | `MDOCS_API_KEY` | `string` (secret) | **Empty string** | Shared `Bearer` key for model services. | Replaces the TOML value with an empty string; no authorization header. 🟥 No CLI option. |
 | `ca_bundle` | `MDOCS_CA_BUNDLE` | `string` (path) / unset | Unset (`null` in `config show`) | Path to a PEM file containing trusted CA certificates. | Becomes `.`; invalid CA file. 🟥 No CLI option. |
 
-¹ The source code and configuration template of version `0.1.0` contain URLs from the original development environment. They are omitted here for privacy. Before enabling optional services, set your own URLs in TOML or environment variables. The model names in the table reflect the defaults of this version. Do not treat them as publicly accessible services supplied with the project. `mdocs` does not download models itself and does not require these services for basic `keyword` searches. See [section 5](#5-optional-services-tls-and-api-key).
+¹ The source code and configuration template of version `0.1.1` contain URLs from the original development environment. They are omitted here for privacy. Before enabling optional services, set your own URLs in TOML or environment variables. The model names in the table reflect the defaults of this version. Do not treat them as publicly accessible services supplied with the project. `mdocs` does not download models itself and does not require these services for basic `keyword` searches. See [section 5](#5-optional-services-tls-and-api-key).
 
 ### 3.3. Search and embeddings
 
@@ -508,7 +508,7 @@ podman run --rm \
   -v "$HOME/mdocs-test/docs:/docs:ro,z" \
   -v "$HOME/mdocs-test/binary:/binary:ro,z" \
   -v "$HOME/mdocs-test/auto:/auto:ro,z" \
-  localhost/mdocs:0.1.0 index
+  localhost/mdocs:0.1.1 index
 ```
 
 This requires the example directories and files, a running Tika service, and connectivity to the web services; mount a custom CA bundle if necessary. If you configure a real API key, pass it only to processes that need it. Without `--embed`, indexing does not use embedding models or the reranker.
@@ -586,7 +586,7 @@ allowed_paths = []
 
 Sphinx can create separate documents for symbols pointing to different anchors on the same page. Therefore, `max_pages=1` does not mean a maximum of one document record; it limits the number of visited page URLs, excluding the separate inventory download. `max_depth=0` prevents following additional HTML links but does not prevent fetching pages referenced by the inventory.
 
-The `crawl_delay` value applies to subsequent page downloads, not the processing time of an individual document, the Tika request limit, or delays between embedding batches. For an explicit location supplied directly through the CLI, the default value of `0.1` s is used; version 0.1.0 has no `--crawl-delay` option.
+The `crawl_delay` value applies to subsequent page downloads, not the processing time of an individual document, the Tika request limit, or delays between embedding batches. For an explicit location supplied directly through the CLI, the default value of `0.1` s is used; version 0.1.1 has no `--crawl-delay` option.
 
 ### 4.4. Replacing source definitions through the environment
 
@@ -610,7 +610,7 @@ mdocs index /docs --source homelab --version 1.0
 mdocs index --source homelab
 ```
 
-In the second case, the `--kind`, `--version`, `--allowed-path`, `--max-pages`, and `--max-depth` options do not override the configured source fields in `mdocs 0.1.0`. To change those fields, edit the specific definition or pass an explicit location with the appropriate options.
+In the second case, the `--kind`, `--version`, `--allowed-path`, `--max-pages`, and `--max-depth` options do not override the configured source fields in `mdocs 0.1.1`. To change those fields, edit the specific definition or pass an explicit location with the appropriate options.
 
 The `--sync` and `--embed` options remain one-time CLI options for the entire invocation. They are not defined as source fields in TOML. The administrator decides when to synchronize documentation and when to generate missing embeddings.
 
@@ -634,7 +634,7 @@ or:
 export MDOCS_TIKA_URL="http://tika.example.internal:9998/tika"
 ```
 
-Specify the full extraction endpoint URL, not just the host address; `mdocs` does not automatically append `/tika`. Adapt the port and hostname to your instance. At the application level, `mdocs 0.1.0` has no authentication or API key setting for Tika. The `MDOCS_API_KEY` key is used only for outgoing requests to model services.
+Specify the full extraction endpoint URL, not just the host address; `mdocs` does not automatically append `/tika`. Adapt the port and hostname to your instance. At the application level, `mdocs 0.1.1` has no authentication or API key setting for Tika. The `MDOCS_API_KEY` key is used only for outgoing requests to model services.
 
 Indexing binary files requires connectivity to Tika. Once the extracted text is saved, ordinary `keyword` searches and document retrieval no longer require this service. For local Tika setup instructions and file format tests, see the [tutorial](TUTORIAL.md#7-pdf-and-office-via-apache-tika).
 
@@ -663,7 +663,7 @@ Specifying URLs and model names does not automatically enable semantic search, r
 
 ### 5.3. API key
 
-`MDOCS_API_KEY` is a single shared key for requests to the embedding and reranking endpoints. If non-empty, `mdocs` passes it in the HTTP `Authorization` header as a `Bearer` token. Version 0.1.0 has no separate keys for the two endpoints. Send documents and the key only to trusted services.
+`MDOCS_API_KEY` is a single shared key for requests to the embedding and reranking endpoints. If non-empty, `mdocs` passes it in the HTTP `Authorization` header as a `Bearer` token. Version 0.1.1 has no separate keys for the two endpoints. Send documents and the key only to trusted services.
 
 Instead of storing the key in `config.toml` or in a command, read it into the active Bash session:
 
@@ -710,14 +710,14 @@ Prepare a dedicated directory on the host, e.g. `$HOME/certs`, containing the ap
 podman run --rm --network none \
   -v "$HOME/mdocs-test/data:/data:z" \
   -v "$HOME/certs:/certs:ro,z" \
-  localhost/mdocs:0.1.0 config show
+  localhost/mdocs:0.1.1 config show
 ```
 
 This example checks the visible configuration. It does not perform a TLS connection. When actually using a model service, Tika, or a web source, the container requires connectivity to that service.
 
 Alternatively, set `MDOCS_CA_BUNDLE=/certs/ca-bundle.crt` and pass the variable with `-e MDOCS_CA_BUNDLE`. Keep the directory mounted in both cases.
 
-`mdocs 0.1.0` creates a TLS context using `ssl.create_default_context(cafile=...)` when a custom CA file is specified. The specified file determines the trusted certificates in that context rather than automatically adding them to the default bundle. It does not modify the system CA file.
+`mdocs 0.1.1` creates a TLS context using `ssl.create_default_context(cafile=...)` when a custom CA file is specified. The specified file determines the trusted certificates in that context rather than automatically adding them to the default bundle. It does not modify the system CA file.
 
 ```mermaid
 flowchart LR
@@ -732,7 +732,7 @@ The setting applies to all HTTP clients created by `mdocs`: documentation retrie
 
 The filename is arbitrary, but the file must contain the appropriate PEM certificates, not private keys. Do not mount an entire directory containing private keys. The container user must have appropriate read permissions.
 
-If a custom bundle is no longer needed, remove `ca_bundle` from TOML and stop passing `MDOCS_CA_BUNDLE`. Do not use an empty path as a substitute. `mdocs 0.1.0` has no option to disable TLS verification. Setting up a certificate authority and generating certificates are outside the scope of this document.
+If a custom bundle is no longer needed, remove `ca_bundle` from TOML and stop passing `MDOCS_CA_BUNDLE`. Do not use an empty path as a substitute. `mdocs 0.1.1` has no option to disable TLS verification. Setting up a certificate authority and generating certificates are outside the scope of this document.
 
 For diagnostic examples using the tools image, including LiteLLM with a custom CA, see the [tutorial](TUTORIAL.md#93-tls-and-api-diagnostics-before-running-mdocs).
 
@@ -771,7 +771,7 @@ embedding_batch = 8
 
 Changing the batch size does not require existing embeddings to be recalculated. When embedding generation is run again, missing vectors are saved.
 
-In `mdocs 0.1.0`, an embedding set is identified by the combination `embedding_url + embedding_model`. If you change the URL or model, generate missing embeddings for the new configuration (`mdocs embed`). There is no need to download the documentation again or rebuild the FTS5 index. Vectors for the old model remain stored.
+In `mdocs 0.1.1`, an embedding set is identified by the combination `embedding_url + embedding_model`. If you change the URL or model, generate missing embeddings for the new configuration (`mdocs embed`). There is no need to download the documentation again or rebuild the FTS5 index. Vectors for the old model remain stored.
 
 Do not replace model weights under the same alias and URL, because `mdocs` will not detect the change. Equal vector dimensions do not guarantee compatible vector spaces. Changing only the reranker does not require regenerating embeddings.
 
@@ -846,7 +846,7 @@ The parameter also applies without a reranker. In `keyword` mode, `mdocs` retain
 | Too low | A relevant chunk may not make it into the list passed to the reranker. Even the best reranker cannot recover a fragment discarded earlier. |
 | Too high | More text is sent to and evaluated by the reranker, potentially increasing latency, CPU/GPU load, memory consumption, and service costs. Risk of exceeding endpoint limits or timeouts. A larger list does not guarantee better results. |
 
-Start with the default value of `40` and adjust it while comparing relevance and response times on representative queries. `mdocs 0.1.0` has no minimum relevance threshold, so a returned result is not guaranteed to contain the answer.
+Start with the default value of `40` and adjust it while comparing relevance and response times on representative queries. `mdocs 0.1.1` has no minimum relevance threshold, so a returned result is not guaranteed to contain the answer.
 
 **Where is the actual limit imposed?**
 
@@ -856,7 +856,7 @@ Start with the default value of `40` and adjust it while comparing relevance and
 
 For example, if the endpoint accepts a maximum of `20` fragments in a single request, set `candidate_k` to no more than `20` and do not exceed `20` in the query's `limit` parameter. Otherwise, `mdocs` may send more fragments than the endpoint supports.
 
-`mdocs 0.1.0` does not automatically detect these restrictions, split reranking requests into smaller batches, or automatically retry with fewer candidates after a rejection. If the endpoint returns an error or an invalid response, `mdocs` preserves the earlier ranking (RRF or BM25) and logs a warning. If the endpoint returns fewer valid scores than requested, the final list may be shorter. Other behaviors, such as truncating input text, depend on the particular service.
+`mdocs 0.1.1` does not automatically detect these restrictions, split reranking requests into smaller batches, or automatically retry with fewer candidates after a rejection. If the endpoint returns an error or an invalid response, `mdocs` preserves the earlier ranking (RRF or BM25) and logs a warning. If the endpoint returns fewer valid scores than requested, the final list may be shorter. Other behaviors, such as truncating input text, depend on the particular service.
 
 `candidate_k` does not limit the total number of vectors compared in SQLite during semantic search. It is also not a limit on the number of documents stored in the database or the LLM text generation `top-k` parameter.
 
@@ -870,7 +870,7 @@ Default: `6000`. Permitted range: `512–30000`. Global parameter in `config.tom
 max_output_tokens = 6000
 ```
 
-Despite its name, **in `mdocs 0.1.0` this is a limit on the size of the data returned by `mdocs`, not the number of language model tokens.** The program does not use any LLM tokenizer. It counts the bytes of the internal response serialized as compact JSON in UTF-8. The default value therefore represents a budget of `6000` bytes (approximately 6 kB).
+Despite its name, **in `mdocs 0.1.1` this is a limit on the size of the data returned by `mdocs`, not the number of language model tokens.** The program does not use any LLM tokenizer. It counts the bytes of the internal response serialized as compact JSON in UTF-8. The default value therefore represents a budget of `6000` bytes (approximately 6 kB).
 
 For comparison, the text `aaaa` and the text `ąąąą` both contain four characters, but the first occupies 4 bytes and the second 8 bytes in UTF-8, even before adding JSON syntax. The number of model tokens, by contrast, depends on the model's tokenizer. These are three different units of measurement.
 
@@ -881,7 +881,7 @@ For comparison, the text `aaaa` and the text `ąąąą` both contain four charac
 | `limit` | Maximum number of search results | After ranking |
 | `max_output_tokens` | Size of internal response data (UTF-8 JSON bytes) | Preparing the response for the client |
 
-Example from a local test of the `mdocs 0.1.0` code: one TXT document containing 1800 `a` characters, stored as a single chunk. For that same document, the retrieval function used by the `get` command returned:
+Example from a local test of the `mdocs 0.1.1` code: one TXT document containing 1800 `a` characters, stored as a single chunk. For that same document, the retrieval function used by the `get` command returned:
 
 | `max_output_tokens` | Returned chunk text (characters) | `truncated` | `next_char_offset` |
 | ---: | ---: | --- | ---: |
@@ -936,12 +936,12 @@ http_port = 8080
 podman run --rm --name mdocs-http-test \
   -v "$HOME/mdocs-test/data:/data:z" \
   -p 127.0.0.1:18087:8080 \
-  localhost/mdocs:0.1.0 serve --transport streamable-http
+  localhost/mdocs:0.1.1 serve --transport streamable-http
 ```
 
 In this example, the server listens on the container's interfaces, but the port is accessible only through the host's loopback interface. The client connects to `http://127.0.0.1:18087/mcp`. If the container's `http_port` differs, adjust the internal port in the Podman mapping.
 
-> Changing `http_host` to `0.0.0.0` does not enable authentication. Version 0.1.0 has no built-in authorization for MCP clients. Do not publish the port on an untrusted network. Remote access requires separate access control mechanisms. All active documents and retained revisions in the database may be accessible to a client with access to the tools.
+> Changing `http_host` to `0.0.0.0` does not enable authentication. Version 0.1.1 has no built-in authorization for MCP clients. Do not publish the port on an untrusted network. Remote access requires separate access control mechanisms. All active documents and retained revisions in the database may be accessible to a client with access to the tools.
 
 ### 7.2. Allowed Host and Origin
 
@@ -1014,7 +1014,7 @@ Allowlists apply only to model endpoint overrides through MCP. They do not restr
 
 `search_docs` changes the URL only; `embedding_model` and `rerank_model` remain as specified in the server configuration. The alternative endpoint must support the appropriate protocol and the configured model alias.
 
-In the case of embeddings, a model with different weights or technology may produce an incompatible vector space even when the number of dimensions is identical. Moreover, `mdocs 0.1.0` identifies a stored set of embeddings by the pair `embedding_url + embedding_model`. A different URL therefore requires preparing embeddings for that pair even if the same model runs at both addresses. Before using an alternative URL, the administrator should generate missing embeddings, for example:
+In the case of embeddings, a model with different weights or technology may produce an incompatible vector space even when the number of dimensions is identical. Moreover, `mdocs 0.1.1` identifies a stored set of embeddings by the pair `embedding_url + embedding_model`. A different URL therefore requires preparing embeddings for that pair even if the same model runs at both addresses. Before using an alternative URL, the administrator should generate missing embeddings, for example:
 
 ```bash
 mdocs embed --embedding-endpoint https://second-models.example.internal/v1/embeddings
@@ -1054,7 +1054,7 @@ For indexing:
 podman run --rm --network none \
   -v "$HOME/mdocs-test/data:/data:z" \
   -v "$HOME/mdocs-test/docs:/docs:ro,z" \
-  localhost/mdocs:0.1.0 index --source homelab
+  localhost/mdocs:0.1.1 index --source homelab
 ```
 
 Subsequent searches or the MCP server in `STDIO` mode do not require access to the original documentation directory, since the processed text is already stored in the database. They can run with `--network none`. For an HTTP server, the client obviously requires connectivity to the MCP endpoint, but no external model services are needed.
@@ -1081,7 +1081,7 @@ The `timeout` value is an example of increasing the limit for extraction. Adjust
 podman run --rm \
   -v "$HOME/mdocs-test/data:/data:z" \
   -v "$HOME/mdocs-test/binary:/binary:ro,z" \
-  localhost/mdocs:0.1.0 index --source office
+  localhost/mdocs:0.1.1 index --source office
 ```
 
 Tika may run in the same dedicated Podman network without publishing a port on the host. If you configure your environment this way, include the appropriate Podman `--network` option in the command and adapt the URL to the container name, as explained in the [tutorial](TUTORIAL.md#71-requirements-and-service-availability).
@@ -1120,7 +1120,7 @@ First, prepare the API key if the service requires one and, optionally, a custom
 podman run --rm \
   -v "$HOME/mdocs-test/data:/data:z" \
   -e MDOCS_API_KEY \
-  localhost/mdocs:0.1.0 embed
+  localhost/mdocs:0.1.1 embed
 ```
 
 If `ca_bundle` was uncommented, mount the certificates at the specified path in all containers that access HTTPS services. Generating missing embeddings does not modify the configuration file.
@@ -1131,7 +1131,7 @@ Then test search:
 podman run --rm \
   -v "$HOME/mdocs-test/data:/data:z" \
   -e MDOCS_API_KEY \
-  localhost/mdocs:0.1.0 \
+  localhost/mdocs:0.1.1 \
   search --source homelab --version 1.0 --mode auto --limit 3 \
     -- "resilience against simultaneous drive failures"
 ```
@@ -1142,7 +1142,7 @@ With correct configuration and available semantic candidates, the expected `meth
 
 ### 9.1. When do changes take effect?
 
-Every new CLI invocation loads the configuration from scratch. The MCP server loads it at startup and then uses that configuration when handling requests. Version 0.1.0 does not automatically reload the running server's TOML file.
+Every new CLI invocation loads the configuration from scratch. The MCP server loads it at startup and then uses that configuration when handling requests. Version 0.1.1 does not automatically reload the running server's TOML file.
 
 | Change | Required action |
 | --- | --- |
@@ -1164,7 +1164,7 @@ When changing a running server's configuration, use the restart procedure approp
 ```bash
 podman run --rm --network none \
   -v "$HOME/mdocs-test/data:/data:z" \
-  localhost/mdocs:0.1.0 config show
+  localhost/mdocs:0.1.1 config show
 ```
 
 If normal operations pass additional variables to the container or mount different TOML files and certificates, include those same options in the diagnostic invocation. `config show` alone does not download documentation, generate vectors, or confirm service availability.
@@ -1205,4 +1205,4 @@ For further diagnostics, see [Troubleshooting](TROUBLESHOOTING.md). Commands and
 
 ---
 
-This document is based on the configuration, source code, and tests of `mdocs 0.1.0`. Default values, limits, response formats, and configuration behavior refer to this version.
+This document is based on the configuration, source code, and tests of `mdocs 0.1.1`. Default values, limits, response formats, and configuration behavior refer to this version.

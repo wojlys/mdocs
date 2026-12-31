@@ -331,7 +331,7 @@ def test_cli(cfg, local, monkeypatch):
     def run(*args):
         return subprocess.run([sys.executable, "-m", "mdocs", *args],
                               env=env, capture_output=True, text=True, timeout=30)
-    assert run("--version").stdout.strip() == "0.1.0"
+    assert run("--version").stdout.strip() == "0.1.1"
     assert run("config", "init").returncode == 0
     assert run("config", "show").returncode == 0
     assert run("index", local.location, "--source", local.name).returncode == 0

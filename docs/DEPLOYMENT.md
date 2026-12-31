@@ -1,6 +1,6 @@
 [Back to README](../README.md)
 
-# Deployment — mdocs 0.1.0
+# Deployment — mdocs 0.1.1
 
 This document presents three tested deployment scenarios for `mdocs`: a standalone MCP server, direct integration with Open WebUI, and a ToolHive-managed deployment with a LiteLLM gateway. All three use the same container image and data structure.
 
@@ -46,7 +46,7 @@ The examples were verified in a Linux environment with rootless Podman, two host
 
 | Component | Role in the tests |
 | --- | --- |
-| Host A | Podman, `mdocs:0.1.0` image, optionally ToolHive |
+| Host A | Podman, `mdocs:0.1.1` image, optionally ToolHive |
 | Host B | Open WebUI, access to a language model, optionally LiteLLM and Apache Tika |
 | `127.0.0.1:8080` | Initial local test on host A |
 | `192.168.0.3:18088` | Example direct MCP server address for Open WebUI |
@@ -54,7 +54,7 @@ The examples were verified in a Linux environment with rootless Podman, two host
 
 The tests used ToolHive `0.80.0`, LiteLLM `1.115.0` and Apache Tika Server `3.4.0`. Administrative interfaces and external tool options may differ in other versions. The two private addresses shown are independent examples, not addressing requirements.
 
-> **Important:** direct HTTP in `mdocs 0.1.0` does not provide client authentication. The local example uses a loopback address, and the cross-host examples use a trusted test environment. A private IP address is not an authorization mechanism. Do not expose an unsecured server publicly. Routing, firewall, reverse proxy, authentication and encryption configuration for client access are outside the scope of this document.
+> **Important:** direct HTTP in `mdocs 0.1.1` does not provide client authentication. The local example uses a loopback address, and the cross-host examples use a trusted test environment. A private IP address is not an authorization mechanism. Do not expose an unsecured server publicly. Routing, firewall, reverse proxy, authentication and encryption configuration for client access are outside the scope of this document.
 
 ## 2. Preparing the environment
 
@@ -67,7 +67,7 @@ The examples use Bash and rootless Podman. Run the commands as the user who will
 From the repository root:
 
 ```bash
-export MDOCS_IMAGE=localhost/mdocs:0.1.0
+export MDOCS_IMAGE=localhost/mdocs:0.1.1
 
 podman build -f Containerfile -t "$MDOCS_IMAGE" .
 
@@ -77,7 +77,7 @@ podman run --rm --network none "$MDOCS_IMAGE" --version
 Expected output:
 
 ```text
-0.1.0
+0.1.1
 ```
 
 The program runs inside the container as the `mdocs` user with UID and GID `10001`. The default entrypoint is `mdocs`, so program commands such as `config init` or `serve` follow the image name directly.
@@ -85,7 +85,7 @@ The program runs inside the container as the `mdocs` user with UID and GID `1000
 The repository also provides a diagnostic variant, `Containerfile-tools`, which includes tools such as `curl`, `jq`, `sqlite3` and `strace` while retaining the same entrypoint:
 
 ```bash
-export MDOCS_TOOLS_IMAGE=localhost/mdocs-tools:0.1.0
+export MDOCS_TOOLS_IMAGE=localhost/mdocs-tools:0.1.1
 podman build -f Containerfile-tools -t "$MDOCS_TOOLS_IMAGE" .
 ```
 
@@ -928,7 +928,7 @@ For details about sharing SQLite, revisions, WAL and backups, see [Database](DAT
 
 | Test stage | Expected confirmation |
 | --- | --- |
-| Image build | `--version` returns `0.1.0` |
+| Image build | `--version` returns `0.1.1` |
 | Initialization | `config.toml` and `mdocs.sqlite3` are created |
 | Local indexing | One Markdown document, four chunks |
 | Standalone | Client connects and performs BM25 search |

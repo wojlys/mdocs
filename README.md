@@ -44,7 +44,7 @@ mdocs is not a language model and does not generate answers itself. It provides 
 - A bounded web crawler operating within permitted hosts and URL paths.
 - Consistent SQLite backups while the server is running.
 
-**Security boundaries:** a namespace (`source`) is an organizational filter, not an access control mechanism. An inactive revision remains accessible by its identifier for as long as it is retained in the database. The direct HTTP endpoint in mdocs 0.1.0 does not provide user authentication: do not expose it publicly without an appropriate access control layer. Optional embedding services receive text to be converted into vectors (including queries), while the reranking service receives the query and the contents of the chunks being evaluated. Apache Tika receives the contents of documents requiring extraction. These services should run in a trusted environment.
+**Security boundaries:** a namespace (`source`) is an organizational filter, not an access control mechanism. An inactive revision remains accessible by its identifier for as long as it is retained in the database. The direct HTTP endpoint in mdocs 0.1.1 does not provide user authentication: do not expose it publicly without an appropriate access control layer. Optional embedding services receive text to be converted into vectors (including queries), while the reranking service receives the query and the contents of the chunks being evaluated. Apache Tika receives the contents of documents requiring extraction. These services should run in a trusted environment.
 
 ## Architecture
 
@@ -69,7 +69,7 @@ See also: [Program architecture](docs/ARCHITECTURE.md) and [Database](docs/DATAB
 
 ## Supported documentation sources
 
-| Category | Example formats or sources | Mechanism | Verification in 0.1.0 |
+| Category | Example formats or sources | Mechanism | Verification in 0.1.1 |
 | --- | --- | --- | --- |
 | Text documents | TXT, Markdown, RST, AsciiDoc | Native text reading | TXT, Markdown |
 | Text-based data and source code | CSV, TSV, JSON, YAML, XML, TOML, Python, Shell, Terraform and others | Native text reading | Supported by the implementation; not every format has been tested separately |
@@ -179,7 +179,7 @@ The project provides a `uv` configuration and the `uv.lock` dependency lockfile;
 # Use a new test directory; config init does not overwrite an existing file.
 
 # Build the image.
-podman build -f Containerfile -t localhost/mdocs:0.1.0 .
+podman build -f Containerfile -t localhost/mdocs:0.1.1 .
 
 # Prepare a persistent data volume in your home directory (bind mount).
 mkdir -p "$HOME/mdocs-demo/data" "$HOME/mdocs-demo/docs"
@@ -189,10 +189,10 @@ chmod 755 "$HOME/mdocs-demo/docs"
 # Initialize the configuration and SQLite database.
 podman run --rm --network none \
   -v "$HOME/mdocs-demo/data:/data:z" \
-  localhost/mdocs:0.1.0 config init
+  localhost/mdocs:0.1.1 config init
 podman run --rm --network none \
   -v "$HOME/mdocs-demo/data:/data:z" \
-  localhost/mdocs:0.1.0 db init
+  localhost/mdocs:0.1.1 db init
 
 # Create an example document and index it in the demo namespace.
 printf 'Demo API listens on port 8080.\n' > "$HOME/mdocs-demo/docs/service.txt"
@@ -200,14 +200,14 @@ chmod 644 "$HOME/mdocs-demo/docs/service.txt"
 podman run --rm --network none \
   -v "$HOME/mdocs-demo/data:/data:z" \
   -v "$HOME/mdocs-demo/docs:/docs:ro,z" \
-  localhost/mdocs:0.1.0 index /docs/service.txt --source demo --version stable
+  localhost/mdocs:0.1.1 index /docs/service.txt --source demo --version stable
 
 # Start the MCP server, exposing it only on a local host port.
 # Leave the container running and open a second terminal.
 podman run --rm --name mdocs-demo \
   -p 127.0.0.1:18087:8080 \
   -v "$HOME/mdocs-demo/data:/data:z" \
-  localhost/mdocs:0.1.0 serve --transport streamable-http --host 0.0.0.0 --port 8080
+  localhost/mdocs:0.1.1 serve --transport streamable-http --host 0.0.0.0 --port 8080
 ```
 
 ```bash
@@ -216,10 +216,10 @@ printf 'Demo API listens on port 8443.\n' > "$HOME/mdocs-demo/docs/service.txt"
 podman run --rm --network none \
   -v "$HOME/mdocs-demo/data:/data:z" \
   -v "$HOME/mdocs-demo/docs:/docs:ro,z" \
-  localhost/mdocs:0.1.0 index /docs/service.txt --source demo --version stable
+  localhost/mdocs:0.1.1 index /docs/service.txt --source demo --version stable
 
 # Search for the updated information through the running MCP endpoint.
-# mdocs 0.1.0 uses stateless HTTP transport; the following request is
+# mdocs 0.1.1 uses stateless HTTP transport; the following request is
 # a simple JSON-RPC tool test, not a fully featured MCP client.
 curl -fsS -X POST http://127.0.0.1:18087/mcp \
   -H 'Content-Type: application/json' \
@@ -345,7 +345,7 @@ The FTS5 index is automatically synchronized with the chunks table by SQLite tri
 
 See also: [Database](docs/DATABASE.md) and [Troubleshooting](docs/TROUBLESHOOTING.md).
 
-## Limitations in version 0.1.0
+## Limitations in version 0.1.1
 
 - Keyword mode tokenizes queries; there is no dedicated EXACT literal search that preserves syntax, such as special characters in CLI options.
 - No per-namespace chunking policy or configuration of section depth, overlap or minimum chunk size.
@@ -361,7 +361,7 @@ Planned improvements: [Roadmap](docs/ROADMAP.md).
 
 ## Project status
 
-**Current version: 0.1.0.**
+**Current version: 0.1.1.**
 
 Local tests using real documents and services have verified TXT/Markdown, web, Sphinx Inventory and ZIP/TAR.GZ indexing; PDF/DOCX/XLSX/PPTX extraction through Tika; revisions and synchronization; full-text and hybrid search; reranking and fallback; incremental embeddings; database backups and FTS5 rebuilding. All four MCP tools were tested over STDIO; direct Streamable HTTP transport was verified through initialization and keyword search.
 

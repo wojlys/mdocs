@@ -1,10 +1,10 @@
 [Back to README](../README.md)
 
-# Troubleshooting — mdocs 0.1.0
+# Troubleshooting — mdocs 0.1.1
 
 This document helps identify the stage at which a problem occurred: starting the container, loading configuration, indexing, searching, MCP communication or using external services.
 
-The examples are based on the behavior of `mdocs 0.1.0`, its source code and tests performed while preparing the documentation. Some messages depend on library versions, the runtime environment or the external server's response.
+The examples are based on the behavior of `mdocs 0.1.1`, its source code and tests performed while preparing the documentation. Some messages depend on library versions, the runtime environment or the external server's response.
 
 ## Table of contents
 
@@ -53,8 +53,8 @@ Passing one test narrows the investigation but does not establish that all remai
 The examples assume a rootless Podman environment with directories prepared according to [Deployment](DEPLOYMENT.md). Adjust paths and container names to your environment.
 
 ```bash
-export MDOCS_IMAGE=localhost/mdocs:0.1.0
-export MDOCS_TOOLS_IMAGE=localhost/mdocs-tools:0.1.0
+export MDOCS_IMAGE=localhost/mdocs:0.1.1
+export MDOCS_TOOLS_IMAGE=localhost/mdocs-tools:0.1.1
 export DATA_DIR="$HOME/mdocs/data"
 export DOCS_DIR="$HOME/mdocs/docs"
 
@@ -387,7 +387,7 @@ For a website scan, `complete: true` does not guarantee that all documents avail
 
 If Markdown indexing works but PDF indexing does not, check the availability and address of the Tika service. `--network none` prevents connections to Tika.
 
-`mdocs 0.1.0` sends the file contents using HTTP `PUT` to the complete `tika_url`. It expects a text response. It does not send the `api_key` intended for models.
+`mdocs 0.1.1` sends the file contents using HTTP `PUT` to the complete `tika_url`. It expects a text response. It does not send the `api_key` intended for models.
 
 In a diagnostic environment with access to the service and a mounted test PDF:
 
@@ -460,7 +460,7 @@ mdocs_local search --mode keyword -- "resilience against simultaneous drive fail
 
 The second query may not return the relevant document because BM25 evaluates terms present in the index. It does not translate queries or independently recognize all synonyms.
 
-In `mdocs 0.1.0`, a full-text query is split into at most 64 terms before duplicates are removed. Terms are joined with `OR`, and the index uses the SQLite FTS5 tokenizer `porter unicode61`.
+In `mdocs 0.1.1`, a full-text query is split into at most 64 terms before duplicates are removed. Terms are joined with `OR`, and the index uses the SQLite FTS5 tokenizer `porter unicode61`.
 
 If you are searching for command syntax containing options starting with `--`, separate the query from CLI options:
 
@@ -484,7 +484,7 @@ The program does not automatically group results by document or deduplicate cont
 
 `score` is a ranking value specific to the selected method, not a universal confidence measure. Do not directly compare scores from `bm25`, `rrf` and `rrf+rerank`.
 
-In `mdocs 0.1.0`, there is no automatic minimum relevance threshold that discards weak vector or reranking matches. When requesting `limit = 3`, you may receive one highly relevant result and two weak ones. The client should inspect the contents rather than treating every result as a correct answer.
+In `mdocs 0.1.1`, there is no automatic minimum relevance threshold that discards weak vector or reranking matches. When requesting `limit = 3`, you may receive one highly relevant result and two weak ones. The client should inspect the contents rather than treating every result as a correct answer.
 
 Increasing `candidate_k` does not guarantee better results. Its default value is `40`.
 
@@ -553,7 +553,7 @@ In one test, an authentication error was caused by an invisible control characte
 
 A `ConnectError` does not uniquely identify the cause. It may result from DNS, connection refusal, outbound traffic isolation or a TLS issue.
 
-For a private CA, use a correct bundle of certificates trusted by the client. In `mdocs 0.1.0`, the `ca_bundle` parameter creates a TLS context that uses the specified file as its source of trusted certificates. If the application also needs to access public HTTPS services, include the required public CAs in that bundle.
+For a private CA, use a correct bundle of certificates trusted by the client. In `mdocs 0.1.1`, the `ca_bundle` parameter creates a TLS context that uses the specified file as its source of trusted certificates. If the application also needs to access public HTTPS services, include the required public CAs in that bundle.
 
 Example TOML:
 
@@ -962,7 +962,7 @@ mdocs_local db rebuild
 
 The command rebuilds the FTS5 index from the chunks table. It does not repair arbitrary SQLite corruption, generate embeddings, remove old revisions or retrieve documents again.
 
-Do not manually modify tables or the index to fix incomplete search results. In `mdocs 0.1.0`, there is no dedicated command for physically deleting an entire namespace or cleaning up revision history.
+Do not manually modify tables or the index to fix incomplete search results. In `mdocs 0.1.1`, there is no dedicated command for physically deleting an entire namespace or cleaning up revision history.
 
 Backup, restore and index checking procedures: [Database](DATABASE.md#8-backup-and-recovery).
 

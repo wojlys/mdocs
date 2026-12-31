@@ -2,7 +2,7 @@
 
 # Roadmap — mdocs
 
-This document describes known limitations of `mdocs 0.1.0` and possible directions for further development. It is neither a description of features available in the current version nor a release schedule.
+This document describes known limitations of `mdocs 0.1.1` and possible directions for further development. It is neither a description of features available in the current version nor a release schedule.
 
 Three tasks relating to external service authorization have been identified for implementation. Other enhancements are proposals for consideration.
 
@@ -34,7 +34,7 @@ Enhancements should not force users working exclusively with local documentation
 
 ## 2. External service authorization
 
-### 2.1. Current state in version 0.1.0
+### 2.1. Current state in version 0.1.1
 
 | Service | Configuration URL | API key |
 | --- | --- | --- |
@@ -104,7 +104,7 @@ Currently, `limit` determines the maximum number of results, not their minimum r
 
 Any relevance threshold should account for the ranking method. `score` values from BM25, RRF and different rerankers are not directly comparable.
 
-Separate candidate limits for BM25, vector search and the reranker are worth considering. In `mdocs 0.1.0`, the candidate count is determined by `max(candidate_k, limit)`, and the combination of both lists is limited to the same count before reranking. The actual number of matches may be lower.
+Separate candidate limits for BM25, vector search and the reranker are worth considering. In `mdocs 0.1.1`, the candidate count is determined by `max(candidate_k, limit)`, and the combination of both lists is limited to the same count before reranking. The actual number of matches may be lower.
 
 Future configuration should allow the number of passages sent to the reranker to be adjusted to the limits of its API and model, with clear reporting of the effective limit and behavior on service errors.
 
@@ -145,7 +145,7 @@ A source discovery mode is worth considering. Before indexing, it could present 
 
 ### 5.2. Controlled synchronization of remote sources
 
-In version `0.1.0`, the `--sync` option can mark missing documents inactive after a complete local source scan. Deletion based on a remote scan is deliberately disabled because the crawler cannot guarantee completeness.
+In version `0.1.1`, the `--sync` option can mark missing documents inactive after a complete local source scan. Deletion based on a remote scan is deliberately disabled because the crawler cannot guarantee completeness.
 
 Before extending this function to remote sources, a reliable mechanism for establishing completeness of their contents must be developed. A document missing from a remote server response should not automatically result in deactivation of its last valid revision.
 
@@ -195,7 +195,7 @@ Changing the reranker does not in itself require recomputing stored embeddings, 
 
 ### 6.3. Scaling vector search
 
-Version `0.1.0` searches vectors in batches, performing a linear scan of matching records in SQLite. The number of comparisons increases with the number of vectors in the search scope.
+Version `0.1.1` searches vectors in batches, performing a linear scan of matching records in SQLite. The number of comparisons increases with the number of vectors in the search scope.
 
 Before selecting a specialized ANN (Approximate Nearest Neighbour) index, search latency, memory consumption and the impact on relevance should be measured on collections of different sizes.
 
@@ -207,7 +207,7 @@ Details of the existing data structure: [Database](DATABASE.md).
 
 ### 7.1. Authentication and namespace access
 
-`mdocs 0.1.0` does not provide built-in HTTP client authentication or permission separation by `source`. The `http_allowed_hosts` and `http_allowed_origins` lists are part of transport protection, but do not identify users.
+`mdocs 0.1.1` does not provide built-in HTTP client authentication or permission separation by `source`. The `http_allowed_hosts` and `http_allowed_origins` lists are part of transport protection, but do not identify users.
 
 Possible directions include optional authentication and namespace-level access control. Deployments using an external gateway should retain the ability to manage access at that gateway.
 

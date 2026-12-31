@@ -1,6 +1,6 @@
 [Back to README](../README.md)
 
-# MCP reference — mdocs 0.1.0
+# MCP reference — mdocs 0.1.1
 
 A reference to the MCP (Model Context Protocol) interface exposed by `mdocs`: available tools, arguments, response structure, transports, and examples of client communication.
 
@@ -50,7 +50,7 @@ Indexing and database administration are independent of the MCP interface. Admin
 
 The CLI equivalents use the same search and retrieval library. However, not all arguments and response formats are identical, particularly source list pagination.
 
-`mdocs 0.1.0` has no MCP tools for indexing, deleting documents, generating embeddings, executing SQL, or changing the configuration. The server does not register its own MCP Resources, Resource Templates, or Prompts either. Documentation is accessed through Tools.
+`mdocs 0.1.1` has no MCP tools for indexing, deleting documents, generating embeddings, executing SQL, or changing the configuration. The server does not register its own MCP Resources, Resource Templates, or Prompts either. Documentation is accessed through Tools.
 
 ### 1.2. Identifiers and namespaces
 
@@ -79,7 +79,7 @@ The diagram uses identifiers from actual tests of indexing the `storage.txt` doc
 
 ## 2. Transports and communication
 
-`mdocs 0.1.0` uses the official MCP Python SDK from the `1.x` series. The test environment used SDK version `1.30.0` from the supplied `uv.lock` file.
+`mdocs 0.1.1` uses the official MCP Python SDK from the `1.x` series. The test environment used SDK version `1.30.0` from the supplied `uv.lock` file.
 
 | Transport | Communication method | Startup command |
 | --- | --- | --- |
@@ -105,7 +105,7 @@ Example command run by the client (assuming an existing, indexed database):
 ```bash
 podman run --rm -i --network none \
   -v "$HOME/mdocs-test/data:/data:z" \
-  localhost/mdocs:0.1.0 serve --transport stdio
+  localhost/mdocs:0.1.1 serve --transport stdio
 ```
 
 - `-i` keeps the container's standard input open. Do not add `-t`: a pseudo-TTY may interfere with protocol communication.
@@ -124,7 +124,7 @@ podman run --rm --name mdocs-http-test \
   -p 127.0.0.1:18087:8080 \
   -v "$HOME/mdocs-test/data:/data:z" \
   -e MDOCS_SEMANTIC=false -e MDOCS_RERANK=false \
-  localhost/mdocs:0.1.0 serve --transport streamable-http \
+  localhost/mdocs:0.1.1 serve --transport streamable-http \
   --host 0.0.0.0 --port 8080
 ```
 
@@ -396,7 +396,7 @@ The administrator manages `candidate_k`, model settings, the API key, and TLS tr
 
 ### 4.4. Query syntax
 
-In version `0.1.0`, `query` is neither arbitrary SQL nor a query passed directly to the FTS5 parser. The program extracts up to the first `64` words (excluding underscores as word characters), removes duplicates, and joins them using the `OR` operator. FTS5 applies its own tokenization and BM25 ranking.
+In version `0.1.1`, `query` is neither arbitrary SQL nor a query passed directly to the FTS5 parser. The program extracts up to the first `64` words (excluding underscores as word characters), removes duplicates, and joins them using the `OR` operator. FTS5 applies its own tokenization and BM25 ranking.
 
 | Query | Interpretation of the full-text component (simplified) |
 | --- | --- |
@@ -417,7 +417,7 @@ The query in actual JSON form:
 }
 ```
 
-This does not mean exact (EXACT) search, which is not available in `mdocs 0.1.0`. Even in hybrid mode, the full-text component is performed first; a query containing only punctuation, e.g. `"--"`, may result in an error despite semantic search being enabled. The original query text, not the transformed FTS5 phrase, is passed to the embedding model.
+This does not mean exact (EXACT) search, which is not available in `mdocs 0.1.1`. Even in hybrid mode, the full-text component is performed first; a query containing only punctuation, e.g. `"--"`, may result in an error despite semantic search being enabled. The original query text, not the transformed FTS5 phrase, is passed to the embedding model.
 
 ### 4.5. Search example and response
 
@@ -672,7 +672,7 @@ History does not automatically include other `version` labels. If the same file 
 
 ### 7.1. max_output_tokens
 
-Despite its name, `max_output_tokens` in `mdocs 0.1.0` limits the size of internal response data in compact UTF-8 JSON bytes. It does not specify the number of AI model tokens.
+Despite its name, `max_output_tokens` in `mdocs 0.1.1` limits the size of internal response data in compact UTF-8 JSON bytes. It does not specify the number of AI model tokens.
 
 The default global budget is `6000` bytes. In `search_docs` and `get_document`, an additional per-call budget between `512–30000` can be supplied. The effective budget is the smaller of the global value and the value requested by the client. Passing `null` means using the global value.
 
@@ -738,7 +738,7 @@ The `char_offset` parameter is measured in text characters, not UTF-8 bytes. It 
 
 ### 7.3. List pagination and search limits
 
-`list_sources` and `document_history` return `next_offset` as a list position, not a document identifier. If `next_offset = null`, there is no further page. If the database is updated while successive pages are being retrieved, the order and contents of the lists may change; version 0.1.0 does not provide a separate list snapshot for the entire iteration.
+`list_sources` and `document_history` return `next_offset` as a list position, not a document identifier. If `next_offset = null`, there is no further page. If the database is updated while successive pages are being retrieved, the order and contents of the lists may change; version 0.1.1 does not provide a separate list snapshot for the entire iteration.
 
 With large metadata and an insufficient budget, a list may return zero entries with `next_offset` equal to the current `offset`. Clients should check that retrieval actually progresses to avoid repeating the same request indefinitely. If no progress is made, increase the global budget and retry instead of arbitrarily skipping an entry.
 
@@ -840,7 +840,7 @@ These provide information to the client, not a mechanism for enforcing system se
 
 ### 9.2. Access to documentation and external services
 
-- `mdocs 0.1.0` has no built-in MCP client authentication or authorization by namespace, version, or document.
+- `mdocs 0.1.1` has no built-in MCP client authentication or authorization by namespace, version, or document.
 - A client with access to the tools can search all active documents and retrieve known IDs of retained inactive revisions.
 - `MDOCS_API_KEY` is a shared key for the embedding and reranking services. It is not a key protecting the inbound MCP endpoint.
 - During semantic search, the embedding service call contains the user's query text. During reranking, texts of selected chunks are also sent to the service. Generating embeddings through the CLI sends document content with metadata. In each case, the configured key may be passed to the model service as a `Bearer` token.
@@ -904,7 +904,7 @@ If the question concerns a previous configuration, use `document_history` and re
 
 ## 11. Scope of verification
 
-The parameters and response structures in this document are based on the `mdocs 0.1.0` source code, tool schemas generated by the Python SDK, automated tests, and the results of local user tests.
+The parameters and response structures in this document are based on the `mdocs 0.1.1` source code, tool schemas generated by the Python SDK, automated tests, and the results of local user tests.
 
 | Area | Verification method |
 | --- | --- |

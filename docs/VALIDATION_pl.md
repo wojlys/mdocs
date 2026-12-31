@@ -1,8 +1,8 @@
 [Powrót do README](../README_pl.md)
 
-# Dokumentacja testów — mdocs 0.1.0
+# Dokumentacja testów — mdocs 0.1.1
 
-Dokument przedstawia zakres sprawdzania poprawności działania `mdocs 0.1.0`, wyniki testów wykonanych podczas tworzenia aplikacji i dokumentacji oraz procedury pozwalające odtworzyć najważniejsze z nich we własnym środowisku.
+Dokument przedstawia zakres sprawdzania poprawności działania `mdocs 0.1.1`, wyniki testów wykonanych podczas tworzenia aplikacji i dokumentacji oraz procedury pozwalające odtworzyć najważniejsze z nich we własnym środowisku.
 
 Zestaw testów automatycznych można wykonać bez dostępu do Apache Tika, modeli AI, ToolHive, LiteLLM i Open WebUI. Testy integracyjne z tymi usługami są osobnym etapem.
 
@@ -49,7 +49,7 @@ Przejście testu integracyjnego dla jednego modelu, klienta MCP lub wydania dane
 
 | Element | Wersja lub charakterystyka |
 | --- | --- |
-| Aplikacja | `mdocs 0.1.0` |
+| Aplikacja | `mdocs 0.1.1` |
 | Python | `3.12.16` w środowisku automatycznym; obraz bazowy `python:3.12-slim` |
 | Zarządzanie zależnościami | `uv 0.13.15` |
 | Pytest | `9.2.0` |
@@ -95,7 +95,7 @@ Testy uruchamiaj na odseparowanym środowisku, bez konfiguracji używanej przez 
 
 ### 2.2. Wynik
 
-Pierwszy zestaw sprawdzeń automatycznych wykonano 24 grudnia 2026 r. podczas przygotowywania wersji `0.1.0`.
+Pierwszy zestaw sprawdzeń automatycznych wykonano 24 grudnia 2026 r. podczas przygotowywania wersji `0.1.1`.
 
 Testy powtórzono 28 grudnia 2026 r., podczas przygotowywania tego dokumentu, uzyskując:
 
@@ -674,7 +674,7 @@ Porównanie kilku statystyk nie jest pełnym dowodem równoważności danych obu
 
 Test odmowy nadpisania adresu embeddingowego dotyczy jawnego argumentu narzędzia MCP. Nie jest pełnym audytem SSRF, bezpieczeństwa klientów HTTP ani systemu zarządzania kluczami.
 
-Serwer `mdocs 0.1.0` nie zapewnia wbudowanego uwierzytelniania klientów HTTP ani osobnej kontroli dostępu do każdej przestrzeni nazw. W środowisku, w którym potrzebna jest autoryzacja, musi ją zapewnić odpowiednia warstwa zewnętrzna. Powyższe testy nie poświadczają bezpieczeństwa serwera dostępnego bezpośrednio z Internetu.
+Serwer `mdocs 0.1.1` nie zapewnia wbudowanego uwierzytelniania klientów HTTP ani osobnej kontroli dostępu do każdej przestrzeni nazw. W środowisku, w którym potrzebna jest autoryzacja, musi ją zapewnić odpowiednia warstwa zewnętrzna. Powyższe testy nie poświadczają bezpieczeństwa serwera dostępnego bezpośrednio z Internetu.
 
 Przykłady komunikatów i metody diagnostyki opisano w [Rozwiązywaniu problemów](TROUBLESHOOTING_pl.md).
 
@@ -712,14 +712,14 @@ Testy `pytest` i `ruff` ponowiono przy tworzeniu tego dokumentu, z wynikiem zgod
 Budowa podstawowego obrazu kontenera z dostarczonego `Containerfile` i jego uruchamianie sprawdzono w rzeczywistym środowisku rootless Podman:
 
 ```bash
-podman build -f Containerfile -t localhost/mdocs:0.1.0 .
-podman run --rm localhost/mdocs:0.1.0 --version
+podman build -f Containerfile -t localhost/mdocs:0.1.1 .
+podman run --rm localhost/mdocs:0.1.1 --version
 ```
 
 Oczekiwany wynik:
 
 ```text
-0.1.0
+0.1.1
 ```
 
 Samo wyświetlenie wersji dowodzi tylko możliwości uruchomienia aplikacji w obrazie. Dalszy test powinien obejmować inicjalizację, indeksowanie, wyszukiwanie i sesję MCP według [Wdrożenia](DEPLOYMENT_pl.md).

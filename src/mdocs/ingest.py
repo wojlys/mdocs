@@ -36,7 +36,7 @@ from .db import Document, init_db, remove_missing, save_document
 
 # File extension buckets: text, HTML, binary, archives, and the web-crawl skip list.
 LOG = logging.getLogger(__name__)
-TEXT_EXT = {".txt", ".md", ".markdown", ".rst", ".adoc", ".asciidoc", ".csv", ".tsv",
+TEXT_EXT = {".txt", ".md", ".mdx", ".markdown", ".rst", ".adoc", ".asciidoc", ".csv", ".tsv",
             ".json", ".yaml", ".yml", ".xml", ".log", ".ini", ".toml", ".tex",
             ".py", ".sh", ".tf", ".go", ".java", ".js", ".ts", ".c", ".h", ".cpp"}
 HTML_EXT = {".html", ".htm", ".xhtml"}
@@ -194,7 +194,7 @@ def decode_document(http: httpx.Client, cfg: Settings, data: bytes, uri: str,
     if ext in TEXT_EXT or content_type.startswith("text/plain"):
         encoding = "utf-16" if data.startswith((b"\xff\xfe", b"\xfe\xff")) else "utf-8-sig"
         text = data.decode(encoding)
-        md = ext in {".md", ".markdown"}
+        md = ext in {".md", ".markdown", ".mdx"}
         first = re.search(r"^#\s+(.+)$", text, re.M) if md else None
         return Document(uri, first[1] if first else Path(name).name, text, md, mtime)
     return Document(uri, Path(name).name, tika_extract(http, cfg, data, name), False, mtime)

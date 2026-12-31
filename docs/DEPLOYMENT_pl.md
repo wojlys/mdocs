@@ -1,6 +1,6 @@
 [Powrót do README](../README_pl.md)
 
-# Wdrożenie — mdocs 0.1.0
+# Wdrożenie — mdocs 0.1.1
 
 Ten dokument przedstawia trzy sprawdzone scenariusze uruchomienia programu `mdocs`: samodzielny serwer MCP, bezpośrednią integrację z Open WebUI oraz wdrożenie zarządzane przez ToolHive z bramą LiteLLM. Każdy scenariusz korzysta z tego samego obrazu kontenera i tej samej struktury danych.
 
@@ -46,7 +46,7 @@ Przykłady zostały zweryfikowane w środowisku Linux z rootless Podman, dwoma h
 
 | Komponent | Zastosowanie w testach |
 | --- | --- |
-| Host A | Podman, obraz `mdocs:0.1.0`, opcjonalnie ToolHive |
+| Host A | Podman, obraz `mdocs:0.1.1`, opcjonalnie ToolHive |
 | Host B | Open WebUI, dostęp do modelu językowego, opcjonalnie LiteLLM i Apache Tika |
 | `127.0.0.1:8080` | Pierwszy test lokalny na hoście A |
 | `192.168.0.3:18088` | Przykładowy adres bezpośredniego serwera MCP dla Open WebUI |
@@ -54,7 +54,7 @@ Przykłady zostały zweryfikowane w środowisku Linux z rootless Podman, dwoma h
 
 Do testów wykorzystano ToolHive `0.80.0`, LiteLLM `1.115.0` oraz Apache Tika Server `3.4.0`. W innych wersjach interfejsy administracyjne i opcje narzędzi zewnętrznych mogą się różnić. Dwa podane adresy prywatne odpowiadają niezależnym przykładom, a nie wymaganiom dotyczącym adresacji.
 
-> **Ważne:** bezpośredni HTTP programu `mdocs 0.1.0` nie zapewnia uwierzytelniania klientów. Przykład lokalny używa adresu loopback, a przykłady między hostami — zaufanego środowiska testowego. Prywatny adres IP nie stanowi mechanizmu autoryzacji. Nie udostępniaj niezabezpieczonego serwera publicznie. Konfiguracja routingu, firewalla, reverse proxy, uwierzytelniania i szyfrowania dostępu klientów wykracza poza zakres tego dokumentu.
+> **Ważne:** bezpośredni HTTP programu `mdocs 0.1.1` nie zapewnia uwierzytelniania klientów. Przykład lokalny używa adresu loopback, a przykłady między hostami — zaufanego środowiska testowego. Prywatny adres IP nie stanowi mechanizmu autoryzacji. Nie udostępniaj niezabezpieczonego serwera publicznie. Konfiguracja routingu, firewalla, reverse proxy, uwierzytelniania i szyfrowania dostępu klientów wykracza poza zakres tego dokumentu.
 
 ## 2. Przygotowanie środowiska
 
@@ -67,7 +67,7 @@ W przykładach używamy Bash i rootless Podman. Polecenia wykonuj jako użytkown
 W głównym katalogu repozytorium:
 
 ```bash
-export MDOCS_IMAGE=localhost/mdocs:0.1.0
+export MDOCS_IMAGE=localhost/mdocs:0.1.1
 
 podman build -f Containerfile -t "$MDOCS_IMAGE" .
 
@@ -77,7 +77,7 @@ podman run --rm --network none "$MDOCS_IMAGE" --version
 Oczekiwany wynik:
 
 ```text
-0.1.0
+0.1.1
 ```
 
 Program jest uruchamiany wewnątrz kontenera jako użytkownik `mdocs` o UID i GID równych `10001`. Domyślny entrypoint to `mdocs`, więc po nazwie obrazu podajemy bezpośrednio polecenia programu, np. `config init` albo `serve`.
@@ -85,7 +85,7 @@ Program jest uruchamiany wewnątrz kontenera jako użytkownik `mdocs` o UID i GI
 Repozytorium przewiduje również wariant diagnostyczny `Containerfile-tools`, zawierający m.in. narzędzia `curl`, `jq`, `sqlite3` i `strace`, zachowujący ten sam entrypoint:
 
 ```bash
-export MDOCS_TOOLS_IMAGE=localhost/mdocs-tools:0.1.0
+export MDOCS_TOOLS_IMAGE=localhost/mdocs-tools:0.1.1
 podman build -f Containerfile-tools -t "$MDOCS_TOOLS_IMAGE" .
 ```
 
@@ -928,7 +928,7 @@ Szczegóły współdzielenia SQLite, rewizji, WAL i kopii zapasowych: [Baza dany
 
 | Etap testu | Oczekiwane potwierdzenie |
 | --- | --- |
-| Budowa obrazu | `--version` zwraca `0.1.0` |
+| Budowa obrazu | `--version` zwraca `0.1.1` |
 | Inicjalizacja | Powstają `config.toml` i `mdocs.sqlite3` |
 | Lokalne indeksowanie | Jeden dokument Markdown, cztery chunki |
 | Standalone | Klient łączy się i wykonuje wyszukiwanie BM25 |

@@ -1,10 +1,10 @@
 [Back to README](../README.md)
 
-# Application architecture — mdocs 0.1.0
+# Application architecture — mdocs 0.1.1
 
 This document describes how `mdocs` works internally: acquiring and processing documentation, splitting text into chunks, storing it in SQLite, performing keyword and semantic searches, and returning results to MCP clients.
 
-The description covers the implementation of `mdocs 0.1.0`, not features planned for future releases.
+The description covers the implementation of `mdocs 0.1.1`, not features planned for future releases.
 
 ## Table of contents
 
@@ -148,7 +148,7 @@ These are not limits on total memory consumption. For details on configuration v
 
 A chunk is a text fragment prepared during indexing, before any search query is submitted. It is the basic unit of keyword search, vector search, and reranking.
 
-`mdocs 0.1.0` uses structural splitting for Markdown and text length-based splitting. It does not use an AI model to select split points.
+`mdocs 0.1.1` uses structural splitting for Markdown and text length-based splitting. It does not use an AI model to select split points.
 
 ### 3.1. Splitting Markdown
 
@@ -338,7 +338,7 @@ The index uses the `porter unicode61` tokenizer, which recognizes Unicode words 
 
 ### 6.1. BM25 scoring
 
-BM25 evaluates relevance based on factors including the frequency of query words and the length of the fragment. In `mdocs 0.1.0`, index fields have different weights:
+BM25 evaluates relevance based on factors including the frequency of query words and the length of the fragment. In `mdocs 0.1.1`, index fields have different weights:
 
 | Field | Weight |
 | --- | --- |
@@ -488,7 +488,7 @@ The diagram shows the minimum path for locating and reading a fragment. Hybrid m
 
 A `snippet` is an excerpt of the content prepared for the search response. For FTS5 results it usually contains matching words highlighted in square brackets. For vector results without a corresponding FTS5 match, it is the beginning of the chunk text. The full text can be retrieved through `get_document`.
 
-The `max_output_tokens` parameter limits the size of response data, but its name is conventional: in the implementation of `mdocs 0.1.0`, size is measured in bytes of compact JSON encoded in UTF-8. It is not a model-specific token count or a limit on the complete MCP message including the protocol envelope.
+The `max_output_tokens` parameter limits the size of response data, but its name is conventional: in the implementation of `mdocs 0.1.1`, size is measured in bytes of compact JSON encoded in UTF-8. It is not a model-specific token count or a limit on the complete MCP message including the protocol envelope.
 
 If the budget is exceeded, the application may shorten a `snippet` or return fewer results. Document retrieval supports pagination at the chunk level and at the character level within a chunk, allowing the client to obtain the next portion of text in a subsequent call.
 

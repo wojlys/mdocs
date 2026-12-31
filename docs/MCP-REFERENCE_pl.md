@@ -1,6 +1,6 @@
 [Powrót do README](../README_pl.md)
 
-# Dokumentacja MCP — mdocs 0.1.0
+# Dokumentacja MCP — mdocs 0.1.1
 
 Opis interfejsu MCP (Model Context Protocol) udostępnianego przez `mdocs`: dostępne narzędzia, argumenty, struktura odpowiedzi, transporty i przykłady komunikacji z klientem.
 
@@ -50,7 +50,7 @@ Indeksowanie i zarządzanie bazą odbywają się niezależnie od interfejsu MCP.
 
 Odpowiedniki CLI korzystają z tej samej biblioteki odczytu i wyszukiwania. Nie wszystkie argumenty i formaty odpowiedzi są jednak identyczne, w szczególności stronnicowanie listy źródeł.
 
-W `mdocs 0.1.0` nie ma narzędzi MCP do indeksowania, usuwania dokumentów, generowania embeddingów, wykonywania SQL ani zmiany konfiguracji. Serwer nie rejestruje również własnych MCP Resources, szablonów Resources ani Prompts. Dostęp do dokumentacji odbywa się przez Tools.
+W `mdocs 0.1.1` nie ma narzędzi MCP do indeksowania, usuwania dokumentów, generowania embeddingów, wykonywania SQL ani zmiany konfiguracji. Serwer nie rejestruje również własnych MCP Resources, szablonów Resources ani Prompts. Dostęp do dokumentacji odbywa się przez Tools.
 
 ### 1.2. Identyfikatory i przestrzenie nazw
 
@@ -79,7 +79,7 @@ Diagram wykorzystuje identyfikatory z rzeczywistych testów indeksowania dokumen
 
 ## 2. Transporty i komunikacja
 
-`mdocs 0.1.0` wykorzystuje oficjalny Python SDK MCP z rodziny `1.x`. W środowisku testowym użyto wersji SDK `1.30.0` z dostarczonego pliku `uv.lock`.
+`mdocs 0.1.1` wykorzystuje oficjalny Python SDK MCP z rodziny `1.x`. W środowisku testowym użyto wersji SDK `1.30.0` z dostarczonego pliku `uv.lock`.
 
 | Transport | Sposób komunikacji | Uruchamianie |
 | --- | --- | --- |
@@ -105,7 +105,7 @@ Przykładowe polecenie uruchamiane przez klienta (zakładamy istniejącą, zaind
 ```bash
 podman run --rm -i --network none \
   -v "$HOME/mdocs-test/data:/data:z" \
-  localhost/mdocs:0.1.0 serve --transport stdio
+  localhost/mdocs:0.1.1 serve --transport stdio
 ```
 
 - `-i` utrzymuje otwarte standardowe wejście kontenera. Nie dodawaj `-t`: pseudo-TTY może zakłócać komunikację protokołu.
@@ -124,7 +124,7 @@ podman run --rm --name mdocs-http-test \
   -p 127.0.0.1:18087:8080 \
   -v "$HOME/mdocs-test/data:/data:z" \
   -e MDOCS_SEMANTIC=false -e MDOCS_RERANK=false \
-  localhost/mdocs:0.1.0 serve --transport streamable-http \
+  localhost/mdocs:0.1.1 serve --transport streamable-http \
   --host 0.0.0.0 --port 8080
 ```
 
@@ -396,7 +396,7 @@ Ustawienia `candidate_k`, modelów, klucza API i zaufania TLS są zarządzane pr
 
 ### 4.4. Składnia zapytania
 
-W wersji `0.1.0` `query` nie jest dowolnym zapytaniem SQL ani zapytaniem przekazywanym bezpośrednio do parsera FTS5. Program wydziela do `64` pierwszych słów (z wyłączeniem podkreślników jako znaków słowa), usuwa powtórzenia i łączy je operatorem `OR`. FTS5 stosuje własną tokenizację i ranking BM25.
+W wersji `0.1.1` `query` nie jest dowolnym zapytaniem SQL ani zapytaniem przekazywanym bezpośrednio do parsera FTS5. Program wydziela do `64` pierwszych słów (z wyłączeniem podkreślników jako znaków słowa), usuwa powtórzenia i łączy je operatorem `OR`. FTS5 stosuje własną tokenizację i ranking BM25.
 
 | Zapytanie | Interpretacja części pełnotekstowej (uproszczona) |
 | --- | --- |
@@ -417,7 +417,7 @@ Zapytanie w rzeczywistej postaci JSON:
 }
 ```
 
-Nie oznacza to wyszukiwania dosłownego (EXACT), które nie jest dostępne w `mdocs 0.1.0`. Również w trybie hybrydowym najpierw wykonywana jest część pełnotekstowa; zapytanie zawierające wyłącznie interpunkcję, np. `"--"`, może zakończyć się błędem mimo włączonej semantyki. Do modelu embeddingowego przekazywany jest oryginalny tekst zapytania, a nie przekształcona fraza FTS5.
+Nie oznacza to wyszukiwania dosłownego (EXACT), które nie jest dostępne w `mdocs 0.1.1`. Również w trybie hybrydowym najpierw wykonywana jest część pełnotekstowa; zapytanie zawierające wyłącznie interpunkcję, np. `"--"`, może zakończyć się błędem mimo włączonej semantyki. Do modelu embeddingowego przekazywany jest oryginalny tekst zapytania, a nie przekształcona fraza FTS5.
 
 ### 4.5. Przykład wyszukiwania i odpowiedź
 
@@ -672,7 +672,7 @@ Historia nie obejmuje automatycznie innych etykiet `version`. Jeśli ten sam pli
 
 ### 7.1. max_output_tokens
 
-Mimo nazwy parametr `max_output_tokens` w `mdocs 0.1.0` ogranicza rozmiar wewnętrznych danych odpowiedzi w bajtach zwartego JSON zakodowanego w UTF-8. Nie określa liczby tokenów modelu AI.
+Mimo nazwy parametr `max_output_tokens` w `mdocs 0.1.1` ogranicza rozmiar wewnętrznych danych odpowiedzi w bajtach zwartego JSON zakodowanego w UTF-8. Nie określa liczby tokenów modelu AI.
 
 Domyślny budżet globalny to `6000` bajtów. W `search_docs` i `get_document` można przekazać dodatkowy budżet na pojedyncze wywołanie, z przedziału `512–30000`. Efektywny budżet to mniejsza z wartości globalnej i wartości żądanej przez klienta. Przekazanie `null` oznacza zastosowanie globalnej wartości.
 
@@ -738,7 +738,7 @@ Parametr `char_offset` jest liczony w znakach tekstu, nie w bajtach UTF-8. Dotyc
 
 ### 7.3. Stronnicowanie list i ograniczenie wyszukiwania
 
-`list_sources` oraz `document_history` zwracają `next_offset` jako pozycję na liście, nie identyfikator dokumentu. Jeśli `next_offset = null`, nie ma dalszej strony. Jeżeli baza jest aktualizowana podczas odczytu kolejnych stron, kolejność i zawartość list mogą ulec zmianie; wersja 0.1.0 nie zapewnia odrębnego snapshotu listy na czas całej iteracji.
+`list_sources` oraz `document_history` zwracają `next_offset` jako pozycję na liście, nie identyfikator dokumentu. Jeśli `next_offset = null`, nie ma dalszej strony. Jeżeli baza jest aktualizowana podczas odczytu kolejnych stron, kolejność i zawartość list mogą ulec zmianie; wersja 0.1.1 nie zapewnia odrębnego snapshotu listy na czas całej iteracji.
 
 Przy dużych metadanych i zbyt małym budżecie lista może zwrócić zero elementów z `next_offset` równym bieżącemu `offset`. Klient powinien sprawdzić, czy odczyt rzeczywiście postępuje, aby nie powtarzać nieskończenie tego samego żądania. W razie braku postępu należy zwiększyć budżet globalny i ponowić próbę, zamiast arbitralnie pomijać wpis.
 
@@ -840,7 +840,7 @@ Są to informacje dla klienta, a nie mechanizm wymuszający bezpieczeństwo syst
 
 ### 9.2. Dostęp do dokumentacji i usług zewnętrznych
 
-- `mdocs 0.1.0` nie posiada wbudowanego uwierzytelniania klientów MCP ani autoryzacji per przestrzeń nazw, per wersja czy per dokument.
+- `mdocs 0.1.1` nie posiada wbudowanego uwierzytelniania klientów MCP ani autoryzacji per przestrzeń nazw, per wersja czy per dokument.
 - Klient mający dostęp do narzędzi może przeszukiwać wszystkie aktywne dokumenty oraz odczytać znane ID zachowanych nieaktywnych rewizji.
 - `MDOCS_API_KEY` jest wspólnym kluczem do usług embeddingowej i rerankingowej. Nie jest kluczem chroniącym wejściowy endpoint MCP.
 - Przy wyszukiwaniu semantycznym wywołanie usługi embeddingowej zawiera tekst zapytania użytkownika. Przy rerankingu do usługi wysyłane są też teksty wybranych chunków. Generowanie embeddingów przez CLI przesyła treści dokumentacji z metadanymi. W każdym przypadku skonfigurowany klucz może zostać przekazany usłudze modelowej jako `Bearer`.
@@ -904,7 +904,7 @@ Jeśli pytanie dotyczy poprzedniej konfiguracji, użyj `document_history` i odcz
 
 ## 11. Zakres weryfikacji
 
-Parametry i struktury odpowiedzi w tym dokumencie wynikają z kodu `mdocs 0.1.0`, schematów narzędzi generowanych przez Python SDK, testów automatycznych oraz wyników lokalnych testów użytkownika.
+Parametry i struktury odpowiedzi w tym dokumencie wynikają z kodu `mdocs 0.1.1`, schematów narzędzi generowanych przez Python SDK, testów automatycznych oraz wyników lokalnych testów użytkownika.
 
 | Obszar | Sposób weryfikacji |
 | --- | --- |

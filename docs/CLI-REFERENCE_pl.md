@@ -1,8 +1,8 @@
 [Powrót do README](../README_pl.md)
 
-# Dokumentacja CLI — mdocs 0.1.0
+# Dokumentacja CLI — mdocs 0.1.1
 
-Kompletny opis interfejsu wiersza poleceń mdocs: składnia, typy argumentów, wartości domyślne, zakresy, formaty odpowiedzi i kody wyjścia. Dokument dotyczy wersji 0.1.0.
+Kompletny opis interfejsu wiersza poleceń mdocs: składnia, typy argumentów, wartości domyślne, zakresy, formaty odpowiedzi i kody wyjścia. Dokument dotyczy wersji 0.1.1.
 
 Jeżeli uruchamiasz mdocs po raz pierwszy, zacznij od [tutorialu](TUTORIAL_pl.md). Szczegółowy opis konfiguracji znajduje się w [Konfiguracji](CONFIGURATION_pl.md), a odpowiedniki operacji dostępnych przez MCP — w [Dokumentacji MCP](MCP-REFERENCE_pl.md).
 
@@ -18,7 +18,7 @@ Jeżeli uruchamiasz mdocs po raz pierwszy, zacznij od [tutorialu](TUTORIAL_pl.md
 - [8. db — administracja bazą](#8-db--administracja-bazą)
 - [9. config — konfiguracja](#9-config--konfiguracja)
 - [10. Kody wyjścia i automatyzacja](#10-kody-wyjścia-i-automatyzacja)
-- [11. Zakres interfejsu CLI w wersji 0.1.0](#11-zakres-interfejsu-cli-w-wersji-010)
+- [11. Zakres interfejsu CLI w wersji 0.1.1](#11-zakres-interfejsu-cli-w-wersji-010)
 
 ## 1. Składnia i opcje globalne
 
@@ -38,7 +38,7 @@ W dalszej części polecenia zapisano w postaci `mdocs ...`, żeby oddzielić sk
 ```bash
 podman run --rm --network none \
   -v "$HOME/mdocs-test/data:/data:z" \
-  localhost/mdocs:0.1.0 \
+  localhost/mdocs:0.1.1 \
   search --source homelab --version 1.0 --mode keyword -- "RAIDZ2"
 ```
 
@@ -74,7 +74,7 @@ Opcja `--config` wybiera plik TOML, ale nie zmienia kolejności priorytetów kon
 
 | Składnia | Znaczenie |
 | --- | --- |
-| `mdocs --version` | Wersja programu, np. 0.1.0. |
+| `mdocs --version` | Wersja programu, np. 0.1.1. |
 | `mdocs index /docs --version stable` | Etykieta dokumentacji ustawiana przy indeksowaniu jawnej lokalizacji. |
 | `mdocs search --version stable -- "RAIDZ2"` | Filtr dokumentów o etykiecie dokładnie równej wartości stable. |
 
@@ -162,7 +162,7 @@ mdocs index --source homelab
 mdocs index
 ```
 
-W tym trybie opcje `--kind`, `--version`, `--allowed-path`, `--max-pages` i `--max-depth` **nie nadpisują ustawień poszczególnych źródeł z TOML** w wersji 0.1.0. Aby zmienić te ustawienia, edytuj konfigurację albo podaj jawną lokalizację wraz z odpowiednimi opcjami. Opcje `--sync`, `--embed`, `--extract-endpoint` i `--embedding-endpoint` nadal obowiązują dla całego wywołania.
+W tym trybie opcje `--kind`, `--version`, `--allowed-path`, `--max-pages` i `--max-depth` **nie nadpisują ustawień poszczególnych źródeł z TOML** w wersji 0.1.1. Aby zmienić te ustawienia, edytuj konfigurację albo podaj jawną lokalizację wraz z odpowiednimi opcjami. Opcje `--sync`, `--embed`, `--extract-endpoint` i `--embedding-endpoint` nadal obowiązują dla całego wywołania.
 
 Jeżeli żadne skonfigurowane źródło nie pasuje, polecenie kończy się błędem `no matching configured source; provide a location or edit config`.
 
@@ -176,6 +176,8 @@ Jeżeli żadne skonfigurowane źródło nie pasuje, polecenie kończy się błę
 | `sphinx` | Pobiera Sphinx Inventory v2 (objects.inv) i indeksuje strony oraz obiekty dokumentacji. |
 
 Typ źródła określa sposób pozyskania danych, a nie format dokumentu. Przykładowo `--kind local` z plikiem PDF nadal wymaga usługi Tika. Rozpoznanie formatu odbywa się na podstawie rozszerzenia i — dla HTTP — typu zawartości.
+
+Pliki Markdown - `.md`, `.markdown` oraz `.mdx` (w tym MDX dla React) - są traktowane jak Markdown: pierwszy nagłówek poziomu H1 staje się tytułem dokumentu, a treść jest przechowywana jako Markdown.
 
 ```bash
 mdocs index /docs/storage.txt --source homelab --version 1.0
@@ -228,7 +230,7 @@ Tożsamość logiczną dokumentu określa kombinacja `source + uri + version`.
 
 Ponowny import identycznej aktywnej rewizji skutkuje `unchanged`. Zmiana treści skutkuje utworzeniem nowej rewizji i dezaktywacją poprzedniej. Jeśli najnowsza rewizja była nieaktywna, a importowana treść jest identyczna, może zostać ponownie aktywowana bez dodawania nowej rewizji.
 
-Ta sama treść pod innym URI, w innej przestrzeni lub z inną wartością version może zostać zapisana jako osobny dokument. mdocs 0.1.0 nie deduplikuje takich dokumentów globalnie.
+Ta sama treść pod innym URI, w innej przestrzeni lub z inną wartością version może zostać zapisana jako osobny dokument. mdocs 0.1.1 nie deduplikuje takich dokumentów globalnie.
 
 ### 2.6. Synchronizacja
 
@@ -315,7 +317,7 @@ mdocs search [OPTIONS] QUERY
 
 W tutorialu ujawnił się istotny przypadek: jeżeli zapytanie rozpoczyna się od `--`, parser CLI może zinterpretować je jako opcję mdocs, nawet jeśli cały tekst jest w cudzysłowie.
 
-Zalecana forma dla mdocs 0.1.0:
+Zalecana forma dla mdocs 0.1.1:
 
 ```bash
 mdocs search --source pdf-test --mode keyword -- "--prune --all"
@@ -446,7 +448,7 @@ Pola pojedynczego wyniku:
 
 BM25 uwzględnia tytuł, nagłówek i treść z wagami odpowiednio 3, 2 i 1. Trafienie może więc pochodzić z chunka, którego treść nie zawiera szukanego słowa, ale występuje ono np. w tytule. Snippet nie stanowi dowodu, że zwrócony fragment jest kompletny. Aby otrzymać pełną treść konkretnego chunka, użyj `get`.
 
-Nie porównuj liczbowo punktacji BM25, RRF i rerankingu jako tej samej miary. Wersja 0.1.0 nie oferuje przełącznika minimalnego progu trafności.
+Nie porównuj liczbowo punktacji BM25, RRF i rerankingu jako tej samej miary. Wersja 0.1.1 nie oferuje przełącznika minimalnego progu trafności.
 
 ### 3.6. Budżet wyjściowy i brak trafień
 
@@ -564,7 +566,7 @@ mdocs get 3 --offset 11 --char-offset 1200 --max-output-tokens 2000
 
 ### 4.4. Odczyt nieaktywnej rewizji
 
-Jeżeli znasz jej `doc_id`, użyj `get` tak samo jak w przypadku bieżącej rewizji. Polecenie nie zmienia statusu active. mdocs 0.1.0 udostępnia listę historii przez narzędzie MCP `document_history`; w CLI nie ma osobnego polecenia history. Zobacz [tutorial](TUTORIAL_pl.md#115-document_history--historia) oraz [Dokumentację MCP](MCP-REFERENCE_pl.md).
+Jeżeli znasz jej `doc_id`, użyj `get` tak samo jak w przypadku bieżącej rewizji. Polecenie nie zmienia statusu active. mdocs 0.1.1 udostępnia listę historii przez narzędzie MCP `document_history`; w CLI nie ma osobnego polecenia history. Zobacz [tutorial](TUTORIAL_pl.md#115-document_history--historia) oraz [Dokumentację MCP](MCP-REFERENCE_pl.md).
 
 ## 5. sources — lista przestrzeni nazw
 
@@ -675,13 +677,13 @@ Przeznaczony do uruchamiania programu przez klienta MCP, np. MCP Inspector lub T
 podman run --rm --name mdocs-http-test \
   -v "$HOME/mdocs-test/data:/data:z" \
   -p 127.0.0.1:18087:8080 \
-  localhost/mdocs:0.1.0 \
+  localhost/mdocs:0.1.1 \
   serve --transport streamable-http --host 0.0.0.0 --port 8080
 ```
 
 MCP jest dostępne lokalnie pod `http://127.0.0.1:18087/mcp`. Port 8080 to port wewnątrz kontenera, 18087 to port opublikowany na hoście. Serwer korzysta z bezstanowego transportu Streamable HTTP z odpowiedziami JSON.
 
-> Endpoint MCP w mdocs 0.1.0 nie zapewnia wbudowanego uwierzytelniania klientów. Nie wystawiaj go bez kontroli dostępu. Domyślna ochrona DNS rebinding zezwala na lokalne nazwy i adresy; niestandardowe hosty i origin należy skonfigurować za pomocą odpowiednich list w konfiguracji. `MDOCS_API_KEY` jest kluczem dla wychodzących zapytań do usług modelowych, nie tokenem uwierzytelniającym klientów MCP.
+> Endpoint MCP w mdocs 0.1.1 nie zapewnia wbudowanego uwierzytelniania klientów. Nie wystawiaj go bez kontroli dostępu. Domyślna ochrona DNS rebinding zezwala na lokalne nazwy i adresy; niestandardowe hosty i origin należy skonfigurować za pomocą odpowiednich list w konfiguracji. `MDOCS_API_KEY` jest kluczem dla wychodzących zapytań do usług modelowych, nie tokenem uwierzytelniającym klientów MCP.
 
 Więcej informacji: [Dokumentacja MCP](MCP-REFERENCE_pl.md) i [Wdrożenie](DEPLOYMENT_pl.md).
 
@@ -691,7 +693,7 @@ Więcej informacji: [Dokumentacja MCP](MCP-REFERENCE_pl.md) i [Wdrożenie](DEPLO
 mdocs db COMMAND [ARGS]...
 ```
 
-Wszystkie podpolecenia operują na efektywnej wartości `db_path`. Można wskazać alternatywną bazę przez ustawienie `MDOCS_DB_PATH`; nie ma przełącznika `--db-path` w CLI 0.1.0. Operacje db inicjalizują schemat, jeśli plik bazy lub schemat nie istnieje. Tak samo robią polecenia index, search, get, sources, embed oraz serve. Nie są więc odpowiednią metodą samego sprawdzania, czy ścieżka prowadzi do wcześniej utworzonej bazy.
+Wszystkie podpolecenia operują na efektywnej wartości `db_path`. Można wskazać alternatywną bazę przez ustawienie `MDOCS_DB_PATH`; nie ma przełącznika `--db-path` w CLI 0.1.1. Operacje db inicjalizują schemat, jeśli plik bazy lub schemat nie istnieje. Tak samo robią polecenia index, search, get, sources, embed oraz serve. Nie są więc odpowiednią metodą samego sprawdzania, czy ścieżka prowadzi do wcześniej utworzonej bazy.
 
 ### 8.1. db init
 
@@ -759,7 +761,7 @@ Przykład odczytu statystyk z kopii bez przełączania działającego serwera:
 podman run --rm --network none \
   -v "$HOME/mdocs-test/data:/data:z" \
   -e MDOCS_DB_PATH=/data/mdocs-backup.sqlite3 \
-  localhost/mdocs:0.1.0 db stats
+  localhost/mdocs:0.1.1 db stats
 ```
 
 ### 8.4. db rebuild
@@ -835,7 +837,7 @@ Pełna lista parametrów, zmiennych środowiskowych i ograniczeń: [Konfiguracja
 
 Uruchomienie samego programu bez polecenia (np. `mdocs`) albo samej grupy poleceń (np. `mdocs db`) wyświetla pomoc, lecz w sprawdzonym środowisku kończy się kodem 1. Jawne `--help` kończy się kodem 0.
 
-Wersja 0.1.0 przechwytuje także wyjątki typu ClickException i przekazuje ich kod wyjścia. Nie zakładaj, że wszystkie błędy składni są sygnalizowane kodem 2 (jak w niektórych innych programach opartych na Click). W sprawdzonym środowisku mdocs 0.1.0 nieprawidłowe opcje i wartości spoza zakresu dawały kod 1. Inne kody mogą pochodzić np. z Podmana, powłoki lub przerwania procesu.
+Wersja 0.1.1 przechwytuje także wyjątki typu ClickException i przekazuje ich kod wyjścia. Nie zakładaj, że wszystkie błędy składni są sygnalizowane kodem 2 (jak w niektórych innych programach opartych na Click). W sprawdzonym środowisku mdocs 0.1.1 nieprawidłowe opcje i wartości spoza zakresu dawały kod 1. Inne kody mogą pochodzić np. z Podmana, powłoki lub przerwania procesu.
 
 Kod 0 z `index` oznacza zakończenie bez zarejestrowanych błędów; przy limicie stron raport nadal może mieć `complete: false`. Przeciwnie, kod wyjścia 4 nie oznacza wycofania już zapisanych dokumentów.
 
@@ -879,7 +881,7 @@ printf 'Index exit code: %s\n' "$rc" >&2
 
 Przy kodzie 4 sprawdź każde pole errors i complete. Przy kodzie 0 sprawdzenie complete pozwala również odróżnić pełny skan od skanu ograniczonego przez max_pages. Własny skrypt powinien zdecydować, czy akceptuje częściowe wyniki; nie zakładaj transakcji obejmującej całe wywołanie index.
 
-## 11. Zakres interfejsu CLI w wersji 0.1.0
+## 11. Zakres interfejsu CLI w wersji 0.1.1
 
 | Operacja | Dostępność |
 | --- | --- |
@@ -899,4 +901,4 @@ Nie używaj nieistniejących poleceń lub ręcznego SQL w celu obejścia tych og
 
 ---
 
-Dokument opracowano na podstawie kodu mdocs 0.1.0, pomocy CLI oraz testów lokalnych. Przykładowe identyfikatory, punktacje i liczniki zależą od bazy; nie stanowią stałych wartości oczekiwanych dla każdego uruchomienia.
+Dokument opracowano na podstawie kodu mdocs 0.1.1, pomocy CLI oraz testów lokalnych. Przykładowe identyfikatory, punktacje i liczniki zależą od bazy; nie stanowią stałych wartości oczekiwanych dla każdego uruchomienia.

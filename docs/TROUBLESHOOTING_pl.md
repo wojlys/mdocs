@@ -1,10 +1,10 @@
 [Powrót do README](../README_pl.md)
 
-# Rozwiązywanie problemów — mdocs 0.1.0
+# Rozwiązywanie problemów — mdocs 0.1.1
 
 Ten dokument pomaga ustalić, na którym etapie wystąpił problem: przy uruchamianiu kontenera, odczycie konfiguracji, indeksowaniu, wyszukiwaniu, komunikacji MCP czy korzystaniu z zewnętrznych usług.
 
-Przykłady opierają się na zachowaniu `mdocs 0.1.0`, kodzie aplikacji i testach wykonanych podczas przygotowywania dokumentacji. Niektóre komunikaty zależą od wersji bibliotek, środowiska uruchomieniowego lub odpowiedzi zewnętrznego serwera.
+Przykłady opierają się na zachowaniu `mdocs 0.1.1`, kodzie aplikacji i testach wykonanych podczas przygotowywania dokumentacji. Niektóre komunikaty zależą od wersji bibliotek, środowiska uruchomieniowego lub odpowiedzi zewnętrznego serwera.
 
 ## Spis treści
 
@@ -53,8 +53,8 @@ Przejście jednego testu pozwala ograniczyć zakres poszukiwań, ale nie dowodzi
 Przykłady zakładają środowisko rootless Podman z katalogami przygotowanymi według [Wdrożenia](DEPLOYMENT_pl.md). Dostosuj ścieżki i nazwy kontenerów do własnego środowiska.
 
 ```bash
-export MDOCS_IMAGE=localhost/mdocs:0.1.0
-export MDOCS_TOOLS_IMAGE=localhost/mdocs-tools:0.1.0
+export MDOCS_IMAGE=localhost/mdocs:0.1.1
+export MDOCS_TOOLS_IMAGE=localhost/mdocs-tools:0.1.1
 export DATA_DIR="$HOME/mdocs/data"
 export DOCS_DIR="$HOME/mdocs/docs"
 
@@ -387,7 +387,7 @@ nie jest to błąd odczytu SQLite. Oznacza, że zapisano informację z inventory
 
 Jeżeli indeksowanie Markdown działa, a PDF nie, sprawdź dostępność usługi Tika i jej adres. `--network none` uniemożliwia połączenie z Tika.
 
-`mdocs 0.1.0` wysyła zawartość pliku metodą HTTP `PUT` na pełny URL `tika_url`. Oczekuje odpowiedzi tekstowej. Nie wysyła klucza `api_key` przeznaczonego dla modeli.
+`mdocs 0.1.1` wysyła zawartość pliku metodą HTTP `PUT` na pełny URL `tika_url`. Oczekuje odpowiedzi tekstowej. Nie wysyła klucza `api_key` przeznaczonego dla modeli.
 
 W środowisku diagnostycznym z dostępem do usługi oraz z zamontowanym testowym PDF:
 
@@ -460,7 +460,7 @@ mdocs_local search --mode keyword -- "resilience against simultaneous drive fail
 
 Drugie zapytanie może nie zwrócić właściwego dokumentu, ponieważ BM25 ocenia terminy występujące w indeksie. Nie tłumaczy zapytań ani nie rozpoznaje samodzielnie wszystkich synonimów.
 
-W `mdocs 0.1.0` zapytanie pełnotekstowe jest dzielone na maksymalnie 64 terminy przed usunięciem powtórzeń. Terminy są łączone operatorem `OR`, a indeks używa tokenizera SQLite FTS5 `porter unicode61`.
+W `mdocs 0.1.1` zapytanie pełnotekstowe jest dzielone na maksymalnie 64 terminy przed usunięciem powtórzeń. Terminy są łączone operatorem `OR`, a indeks używa tokenizera SQLite FTS5 `porter unicode61`.
 
 Jeżeli szukasz składni polecenia zawierającej opcje rozpoczynające się od `--`, oddziel zapytanie od przełączników CLI:
 
@@ -484,7 +484,7 @@ Program nie wykonuje automatycznego grupowania wyników według dokumentu ani de
 
 `score` jest wartością rankingową właściwą dla wybranej metody, nie uniwersalnym wskaźnikiem pewności. Nie porównuj bezpośrednio wartości z `bm25`, `rrf` i `rrf+rerank`.
 
-W `mdocs 0.1.0` nie ma automatycznego minimalnego progu trafności odrzucającego słabe dopasowania wektorowe lub rerankingowe. Przy żądaniu `limit = 3` możesz otrzymać jeden bardzo trafny wynik i dwa mało trafne. Klient powinien sprawdzić treść, zamiast uznawać każdy wynik za poprawną odpowiedź.
+W `mdocs 0.1.1` nie ma automatycznego minimalnego progu trafności odrzucającego słabe dopasowania wektorowe lub rerankingowe. Przy żądaniu `limit = 3` możesz otrzymać jeden bardzo trafny wynik i dwa mało trafne. Klient powinien sprawdzić treść, zamiast uznawać każdy wynik za poprawną odpowiedź.
 
 Zwiększanie `candidate_k` nie gwarantuje lepszych wyników. Domyślna wartość to `40`.
 
@@ -553,7 +553,7 @@ W jednym z testów przyczyną błędu uwierzytelniania był niewidoczny znak kon
 
 Błąd `ConnectError` nie identyfikuje jednoznacznie przyczyny. Może wynikać z DNS, odmowy połączenia, izolacji ruchu wychodzącego lub problemu TLS.
 
-Dla własnego CA użyj poprawnego pakietu certyfikatów zaufanych przez klienta. W `mdocs 0.1.0` parametr `ca_bundle` powoduje utworzenie kontekstu TLS z podanym plikiem jako źródłem certyfikatów zaufanych. Jeżeli aplikacja ma korzystać także z publicznych usług HTTPS, uwzględnij potrzebne publiczne CA w tym pakiecie.
+Dla własnego CA użyj poprawnego pakietu certyfikatów zaufanych przez klienta. W `mdocs 0.1.1` parametr `ca_bundle` powoduje utworzenie kontekstu TLS z podanym plikiem jako źródłem certyfikatów zaufanych. Jeżeli aplikacja ma korzystać także z publicznych usług HTTPS, uwzględnij potrzebne publiczne CA w tym pakiecie.
 
 Przykład TOML:
 
@@ -962,7 +962,7 @@ mdocs_local db rebuild
 
 Polecenie odbudowuje indeks FTS5 na podstawie tabeli chunków. Nie naprawia dowolnego uszkodzenia SQLite, nie generuje embeddingów, nie usuwa dawnych rewizji i nie pobiera ponownie dokumentów.
 
-Nie edytuj ręcznie tabel ani indeksu w celu naprawienia niepełnego wyniku wyszukiwania. W `mdocs 0.1.0` nie ma dedykowanego polecenia do fizycznego usunięcia całej przestrzeni nazw lub oczyszczenia historii.
+Nie edytuj ręcznie tabel ani indeksu w celu naprawienia niepełnego wyniku wyszukiwania. W `mdocs 0.1.1` nie ma dedykowanego polecenia do fizycznego usunięcia całej przestrzeni nazw lub oczyszczenia historii.
 
 Procedury kopii, odtwarzania i sprawdzania indeksu: [Baza danych](DATABASE_pl.md#8-kopia-zapasowa-i-odtwarzanie-danych).
 
